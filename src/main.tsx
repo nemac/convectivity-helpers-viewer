@@ -7,8 +7,11 @@ import { BULLDOG_BLUE, NIGHT_SKY } from "./brand";
 const theme = createTheme({
   typography: {
     fontFamily: "Figtree, Helvetica, Arial, sans-serif",
+    // One step up from MUI's 14, so all the text is a little larger (the
+    // user asked, 2026-12-01). Sizes set by hand in sx were raised by 1 px.
+    fontSize: 15,
     // the card titles in the panel: one size and weight on every card
-    subtitle2: { fontSize: 14, fontWeight: 700 },
+    subtitle2: { fontSize: 15, fontWeight: 700 },
   },
   palette: {
     primary: { main: BULLDOG_BLUE, dark: NIGHT_SKY },

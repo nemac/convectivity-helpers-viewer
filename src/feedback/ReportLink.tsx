@@ -36,7 +36,7 @@ export function ReportLink({ build, region, sx }: {
         if (r) reportProblem(r, region?.() ?? e.currentTarget);
       }}
       sx={{
-        border: "none", bgcolor: "transparent", p: 0, font: "inherit", fontSize: 12.5, fontWeight: 700,
+        border: "none", bgcolor: "transparent", p: 0, font: "inherit", fontSize: 13.5, fontWeight: 700,
         color: "#003DA5", cursor: "pointer", textDecoration: "underline", textUnderlineOffset: 2,
         textAlign: "left", "&:hover": { color: "#003865" },
         "&:focus-visible": { outline: "2px solid #003DA5", outlineOffset: 2, borderRadius: "2px" },

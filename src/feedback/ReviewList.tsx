@@ -76,21 +76,21 @@ export default function ReviewList() {
   return createPortal(
     <Box {...UI} ref={ref} role="dialog" aria-modal="true" aria-labelledby="fb-review-title" sx={{
       position: "fixed", inset: 0, zIndex: Z.review, bgcolor: FB.page, overflowY: "auto",
-      fontFamily: "Figtree, system-ui, sans-serif", color: FB.ink, fontSize: 16, lineHeight: 1.5,
+      fontFamily: "Figtree, system-ui, sans-serif", color: FB.ink, fontSize: 17, lineHeight: 1.5,
     }}>
       {/* not a second "main": the viewer's own is still in the page */}
       <Box sx={{ maxWidth: 860, mx: "auto", px: 2, py: 3.5 }}>
         <Box component="button" type="button" onClick={() => setView("inbox")} sx={{
-          border: "none", bgcolor: "transparent", p: 0, mb: 1.5, font: "inherit", fontSize: 14, fontWeight: 700,
+          border: "none", bgcolor: "transparent", p: 0, mb: 1.5, font: "inherit", fontSize: 15, fontWeight: 700,
           color: "#003DA5", cursor: "pointer", "&:hover": { textDecoration: "underline" },
           "&:focus-visible": { outline: "2px solid #003DA5", outlineOffset: 2 },
         }}>Back to the inbox</Box>
 
         <Box sx={{ bgcolor: "#fff", border: `1px solid ${FB.line}`, borderRadius: "12px", px: 2.5, py: 2 }}>
-          <Box component="h1" id="fb-review-title" sx={{ m: 0, mb: 0.25, fontSize: 24, color: "#003865" }}>
+          <Box component="h1" id="fb-review-title" sx={{ m: 0, mb: 0.25, fontSize: 25, color: "#003865" }}>
             Tester feedback{range ? `, ${range}` : ""}
           </Box>
-          <Box component="p" sx={{ m: 0, color: FB.gray, fontSize: 14 }}>
+          <Box component="p" sx={{ m: 0, color: FB.gray, fontSize: 15 }}>
             {loaded
               ? `${items.length} ${items.length === 1 ? "item" : "items"} from ${testers} ${testers === 1 ? "tester" : "testers"}, ${done} done. Green Done marks what is fixed.`
               : "Loading the feedback..."}
@@ -105,7 +105,7 @@ export default function ReviewList() {
                 return (
                   <li key={x.id}>
                     "{s.old}" becomes "{s.new}". <From x={x} />
-                    {x.why && <Box component="span" sx={{ color: FB.gray, fontSize: 14 }}> Why: {x.why}</Box>}
+                    {x.why && <Box component="span" sx={{ color: FB.gray, fontSize: 15 }}> Why: {x.why}</Box>}
                     {x.target?.doc && <Note doc={x.target.doc} />}
                     {x.status === "done" && <Done />} <ShowLink onClick={() => show(x)} />
                   </li>
@@ -131,13 +131,13 @@ export default function ReviewList() {
           <Heading>Comments</Heading>
           {groups.length ? groups.map(([g, list]) => (
             <Box key={g} sx={{ mb: 1 }}>
-              <Box component="h3" sx={{ m: 0, mt: 1, fontSize: 15, color: "#003865" }}>{g}</Box>
+              <Box component="h3" sx={{ m: 0, mt: 1, fontSize: 16, color: "#003865" }}>{g}</Box>
               <List>
                 {list.map((x) => (
                   <li key={x.id}>
                     {x.text} <From x={x} />
                     {x.target?.area && x.target.area !== g && (
-                      <Box component="span" sx={{ color: FB.gray, fontSize: 13 }}> ({x.target.area})</Box>
+                      <Box component="span" sx={{ color: FB.gray, fontSize: 14 }}> ({x.target.area})</Box>
                     )}
                     {x.target?.doc && <Note doc={x.target.doc} />}
                     {x.status === "done" && <Done />} <ShowLink onClick={() => show(x)} />
@@ -156,7 +156,7 @@ export default function ReviewList() {
 function Heading({ children }: { children: React.ReactNode }) {
   return (
     <Box component="h2" sx={{
-      fontSize: 13, textTransform: "uppercase", letterSpacing: ".5px", color: FB.gray, m: 0, mt: 2, mb: 0.5,
+      fontSize: 14, textTransform: "uppercase", letterSpacing: ".5px", color: FB.gray, m: 0, mt: 2, mb: 0.5,
     }}>{children}</Box>
   );
 }
@@ -164,11 +164,11 @@ function List({ children }: { children: React.ReactNode }) {
   return <Box component="ul" sx={{ m: 0, pl: 2.5, "& li": { my: 0.5 } }}>{children}</Box>;
 }
 function From({ x }: { x: FeedbackItem }) {
-  return <Box component="span" sx={{ color: FB.gray, fontSize: 14 }}>{x.name || "No name"}, {shortDate(x.created_at)}.</Box>;
+  return <Box component="span" sx={{ color: FB.gray, fontSize: 15 }}>{x.name || "No name"}, {shortDate(x.created_at)}.</Box>;
 }
 function Note({ doc }: { doc: string }) {
   return (
-    <Box component="span" sx={{ color: FB.gray, fontSize: 13 }}>
+    <Box component="span" sx={{ color: FB.gray, fontSize: 14 }}>
       {" "}In {doc}: fix it in the analysis repo's docs and copy it back.
     </Box>
   );
@@ -176,7 +176,7 @@ function Note({ doc }: { doc: string }) {
 function Done() {
   return (
     <Box component="span" sx={{
-      display: "inline-block", bgcolor: FB.greenBg, color: FB.done, fontSize: 12, fontWeight: 800,
+      display: "inline-block", bgcolor: FB.greenBg, color: FB.done, fontSize: 13, fontWeight: 800,
       borderRadius: 999, px: 1, ml: 0.75, lineHeight: "20px",
     }}>Done</Box>
   );
@@ -189,12 +189,12 @@ function ShowLink({ onClick }: { onClick: () => void }) {
 function TextButton({ onClick, label, children }: { onClick: () => void; label?: string; children: React.ReactNode }) {
   return (
     <Box component="button" type="button" onClick={onClick} aria-label={label} sx={{
-      border: "none", bgcolor: "transparent", p: 0, ml: 0.5, font: "inherit", fontSize: 14, fontWeight: 700,
+      border: "none", bgcolor: "transparent", p: 0, ml: 0.5, font: "inherit", fontSize: 15, fontWeight: 700,
       color: "#003DA5", cursor: "pointer", "&:hover": { textDecoration: "underline" },
       "&:focus-visible": { outline: "2px solid #003DA5", outlineOffset: 2 },
     }}>{children}</Box>
   );
 }
 function Empty() {
-  return <Box component="p" sx={{ m: 0, color: FB.gray, fontSize: 14 }}>None yet.</Box>;
+  return <Box component="p" sx={{ m: 0, color: FB.gray, fontSize: 15 }}>None yet.</Box>;
 }

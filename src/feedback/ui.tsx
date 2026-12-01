@@ -59,7 +59,7 @@ export function PinBody({ n, kind, title }: { n: number; kind: "words" | "commen
       bgcolor: kind === "words" ? FB.green : FB.violet, border: "2px solid #fff",
       boxShadow: "0 1px 4px rgba(0,0,0,.35)", display: "grid", placeItems: "center", boxSizing: "border-box",
     }}>
-      <Box component="b" sx={{ transform: "rotate(45deg)", color: "#fff", fontSize: 11, lineHeight: 1, fontFamily: "Figtree, sans-serif" }}>
+      <Box component="b" sx={{ transform: "rotate(45deg)", color: "#fff", fontSize: 12, lineHeight: 1, fontFamily: "Figtree, sans-serif" }}>
         {n}
       </Box>
     </Box>
@@ -127,7 +127,7 @@ export function NoteBox({ children, sx, role = "alert" }: { children: React.Reac
   return (
     <Box role={role} sx={{
       px: 1.25, py: 0.75, borderRadius: 1.5, bgcolor: FB.noteBg, color: FB.noteInk, fontWeight: 700,
-      fontSize: 13, lineHeight: 1.4, ...sx,
+      fontSize: 14, lineHeight: 1.4, ...sx,
     }}>
       {children}
     </Box>
@@ -139,7 +139,7 @@ export function Chip({ kind }: { kind: "words" | "comment" | "done" }) {
     : kind === "words" ? { bg: FB.greenBg, ink: FB.done, t: "Words" } : { bg: FB.greenBg, ink: FB.done, t: "Done" };
   return (
     <Box component="span" sx={{
-      display: "inline-block", borderRadius: 999, px: "7px", fontSize: 11, fontWeight: 800,
+      display: "inline-block", borderRadius: 999, px: "7px", fontSize: 12, fontWeight: 800,
       bgcolor: c.bg, color: c.ink, lineHeight: "18px", verticalAlign: "1px",
     }}>{c.t}</Box>
   );
@@ -154,7 +154,7 @@ export const Btn = React.forwardRef<HTMLButtonElement, React.ButtonHTMLAttribute
     : kind === "primary" ? { bg: "#003DA5", ink: "#fff", line: "#003DA5" } : { bg: "#fff", ink: FB.ink, line: FB.line };
   return (
     <Box component="button" type="button" ref={ref} {...rest} sx={{
-      borderRadius: "6px", px: 1.25, py: 0.5, fontWeight: 700, fontSize: 13, fontFamily: "inherit",
+      borderRadius: "6px", px: 1.25, py: 0.5, fontWeight: 700, fontSize: 14, fontFamily: "inherit",
       border: `1.5px solid ${colors.line}`, bgcolor: colors.bg, color: colors.ink, cursor: "pointer",
       "&:disabled": { opacity: 0.5, cursor: "default" },
       "&:focus-visible": { outline: "2px solid #003DA5", outlineOffset: 2 },

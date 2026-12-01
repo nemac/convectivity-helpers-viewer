@@ -81,12 +81,12 @@ export default function Methodology({ file, title, onClose, width }: Props) {
 // Markdown styled as the rest of the viewer: Figtree throughout, Bulldog Blue
 // for links and rules, and tables that match the panels.
 const MD_SX = {
-  fontSize: 14,
+  fontSize: 15,
   lineHeight: 1.65,
   color: "#222",
-  "& h2": { fontSize: 20, fontWeight: 700, mt: 4, mb: 1, pb: 0.5, borderBottom: `2px solid ${BULLDOG_BLUE}` },
-  "& h3": { fontSize: 16, fontWeight: 700, mt: 3, mb: 1, color: BULLDOG_BLUE },
-  "& h4": { fontSize: 14, fontWeight: 700, mt: 2, mb: 0.5 },
+  "& h2": { fontSize: 21, fontWeight: 700, mt: 4, mb: 1, pb: 0.5, borderBottom: `2px solid ${BULLDOG_BLUE}` },
+  "& h3": { fontSize: 17, fontWeight: 700, mt: 3, mb: 1, color: BULLDOG_BLUE },
+  "& h4": { fontSize: 15, fontWeight: 700, mt: 2, mb: 0.5 },
   "& p": { mt: 0, mb: 1.5 },
   "& ul, & ol": { pl: 3, mb: 1.5 },
   "& li": { mb: 0.5 },
@@ -94,14 +94,14 @@ const MD_SX = {
   "& hr": { border: 0, borderTop: "1px solid #ddd", my: 3 },
   "& code": {
     fontFamily: "ui-monospace, SFMono-Regular, Menlo, monospace",
-    fontSize: 12.5, bgcolor: "#f4f6f8", px: 0.75, py: 0.25, borderRadius: 0.75,
+    fontSize: 13.5, bgcolor: "#f4f6f8", px: 0.75, py: 0.25, borderRadius: 0.75,
   },
   "& pre": {
     bgcolor: "#f4f6f8", p: 1.5, borderRadius: 1.5, overflowX: "auto",
     border: "1px solid #e3e7ea", mb: 2,
   },
-  "& pre code": { bgcolor: "transparent", p: 0, fontSize: 12.5 },
-  "& table": { borderCollapse: "collapse", width: "100%", mb: 2, fontSize: 13 },
+  "& pre code": { bgcolor: "transparent", p: 0, fontSize: 13.5 },
+  "& table": { borderCollapse: "collapse", width: "100%", mb: 2, fontSize: 14 },
   "& th": {
     textAlign: "left", bgcolor: "#f4f6f8", fontWeight: 700,
     p: 1, border: "1px solid #e3e7ea",

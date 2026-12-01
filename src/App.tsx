@@ -73,7 +73,9 @@ const PILL_MS = 15000;
 const NAV_TABS: { value: TabId; label: string }[] = [
   { value: "isolation", label: "Functional isolation" },
   { value: "pinch", label: "Pinch points & alternate routing" },
-  { value: "detour", label: "Access to services" },
+  // Hidden for now at the user's request (2026-12-01). Put the line back
+  // to bring the tab back; a link to tab=detour opens the default tab.
+  // { value: "detour", label: "Access to services" },
 ];
 const LEFT = 540;
 const MIN_LEFT = 300;
@@ -1079,7 +1081,7 @@ export default function App() {
         {notice.text}
         {notice.action && (
           <Box component="button" type="button" onClick={() => { notice.action!.run(); setNotice(null); }} sx={{
-            ml: 1.25, font: "inherit", fontWeight: 700, fontSize: 13, cursor: "pointer", px: 1.25, py: 0.25,
+            ml: 1.25, font: "inherit", fontWeight: 700, fontSize: 14, cursor: "pointer", px: 1.25, py: 0.25,
             borderRadius: 999, border: "1.5px solid #fff", color: "#fff", bgcolor: "transparent",
             "&:hover": { bgcolor: "rgba(255,255,255,0.15)" },
           }}>
@@ -1314,10 +1316,10 @@ export default function App() {
           {/* Whole-pixel line heights keep the title bar an even number of
               pixels tall however the title wraps, so the centred logo lands
               on whole pixels and stays sharp. */}
-          <Typography component="h1" sx={{ color: "#fff", fontWeight: 700, fontSize: 19, lineHeight: "24px", m: 0 }}>
+          <Typography component="h1" sx={{ color: "#fff", fontWeight: 700, fontSize: 20, lineHeight: "24px", m: 0 }}>
             Road network connectivity
           </Typography>
-          <Typography sx={{ color: "rgba(255,255,255,0.78)", fontSize: 13, lineHeight: "20px" }}>
+          <Typography sx={{ color: "rgba(255,255,255,0.78)", fontSize: 14, lineHeight: "20px" }}>
             North Carolina
           </Typography>
         </Box>
@@ -1341,7 +1343,7 @@ export default function App() {
             "& .MuiTabs-flexContainer": { gap: 1 },
             "& .MuiTabs-indicator": { display: "none" },
             "& .MuiTab-root": {
-              textTransform: "none", fontWeight: 600, fontSize: 15,
+              textTransform: "none", fontWeight: 600, fontSize: 16,
               minHeight: 0, minWidth: 0, px: 1.5, py: 0.75, borderRadius: 999,
               flexDirection: "row", gap: 0.5,
               color: "rgba(255,255,255,0.92)", bgcolor: "rgba(255,255,255,0.1)",
@@ -1385,7 +1387,7 @@ export default function App() {
             there is room beside the tabs: from 1500 px wide, since below that
             it was squeezed to a narrow column and pushed the page sideways. */}
         <Typography ref={orgRef} sx={{
-          color: "rgba(255,255,255,0.92)", fontSize: 13.5, fontWeight: 500,
+          color: "rgba(255,255,255,0.92)", fontSize: 14.5, fontWeight: 500,
           textAlign: "right", maxWidth: 300, minWidth: 0, lineHeight: 1.4,
           display: "none", "@media (min-width: 1500px)": { display: "block" },
         }}>
@@ -1567,7 +1569,7 @@ export default function App() {
                   aria-label="Drive time in minutes"
                   getAriaValueText={(v) => `${slidable[v]?.minutes} minutes`}
                   sx={{
-                    color: BULLDOG_BLUE, "& .MuiSlider-markLabel": { fontSize: 13 },
+                    color: BULLDOG_BLUE, "& .MuiSlider-markLabel": { fontSize: 14 },
                     // the end labels sit inside the card: the first starts at
                     // its mark and the last ends at its mark
                     "& .MuiSlider-markLabel[data-index='0']": { transform: "translateX(-4px)" },
@@ -1821,7 +1823,7 @@ export default function App() {
             left: launcher === "pill" ? "50%" : `calc(50% + ${(12 + LAUNCHER_SIZE) / 2}px)`,
             transform: "translateX(-50%)", transition: "bottom 400ms, left 400ms",
             bgcolor: "rgba(16,23,31,0.86)", color: "#fff", borderRadius: 999, border: "2px solid #fff",
-            px: 2, py: 0.9, fontSize: 13.5, fontWeight: 500, zIndex: 4,
+            px: 2, py: 0.9, fontSize: 14.5, fontWeight: 500, zIndex: 4,
             pointerEvents: "none", whiteSpace: "nowrap",
             maxWidth: launcher === "pill"
               ? "calc(100% - 24px)" : `calc(100% - ${2 * (12 + LAUNCHER_SIZE + 12)}px)`,
@@ -1840,7 +1842,7 @@ export default function App() {
         {onHazard && mapEmpty && !emptyClosed && !drawing && !runPending && (
           <Box sx={emptySx}>
             {closeEmpty}
-            <Typography sx={{ fontWeight: 700, fontSize: 14.5, mb: 0.5 }}>
+            <Typography sx={{ fontWeight: 700, fontSize: 15.5, mb: 0.5 }}>
               Nothing to show here
             </Typography>
             <Typography variant="body2" color="text.secondary" sx={{ mb: 1.5 }}>
@@ -1859,7 +1861,7 @@ export default function App() {
             <Stack direction="row" alignItems="center" spacing={1.25} useFlexGap flexWrap="wrap">
               <Box component="button" onClick={() => (runReady ? setFlyNonce((n) => n + 1) : goToHazard(hazard.id))}
                 sx={{
-                  font: "inherit", fontWeight: 600, fontSize: 13.5, cursor: "pointer",
+                  font: "inherit", fontWeight: 600, fontSize: 14.5, cursor: "pointer",
                   px: 1.75, py: 0.75, borderRadius: 1.5, color: "#fff",
                   bgcolor: BULLDOG_BLUE, border: "none",
                   "&:hover": { bgcolor: NIGHT_SKY },
@@ -1868,12 +1870,12 @@ export default function App() {
               </Box>
               {ONDEMAND_LIVE && (
                 <>
-                  <Typography component="span" sx={{ fontSize: 13.5, fontWeight: 600, color: "text.secondary" }}>
+                  <Typography component="span" sx={{ fontSize: 14.5, fontWeight: 600, color: "text.secondary" }}>
                     or
                   </Typography>
                   <Box component="button" onClick={startDrawing}
                     sx={{
-                      font: "inherit", fontWeight: 600, fontSize: 13.5, cursor: "pointer",
+                      font: "inherit", fontWeight: 600, fontSize: 14.5, cursor: "pointer",
                       px: 1.75, py: 0.75, borderRadius: 1.5, color: "#fff",
                       bgcolor: DRAW_BUTTON, border: "none",
                       "&:hover": { bgcolor: DRAW_INK },
@@ -1889,7 +1891,7 @@ export default function App() {
         {tab === "detour" && mapEmpty && !emptyClosed && (
           <Box sx={emptySx}>
             {closeEmpty}
-            <Typography sx={{ fontWeight: 700, fontSize: 14.5, mb: 0.5 }}>
+            <Typography sx={{ fontWeight: 700, fontSize: 15.5, mb: 0.5 }}>
               No access to services data here
             </Typography>
             <Typography variant="body2" color="text.secondary" sx={{ mb: 1.5 }}>
@@ -1900,7 +1902,7 @@ export default function App() {
               {COUNTIES.map((c) => (
                 <Box key={c.id} component="button" onClick={() => goToCounty(c.id)}
                   sx={{
-                    font: "inherit", fontWeight: 600, fontSize: 13.5, cursor: "pointer",
+                    font: "inherit", fontWeight: 600, fontSize: 14.5, cursor: "pointer",
                     px: 1.75, py: 0.75, borderRadius: 1.5, color: "#fff",
                     bgcolor: BULLDOG_BLUE, border: "none",
                     "&:hover": { bgcolor: NIGHT_SKY },
@@ -1920,7 +1922,9 @@ export default function App() {
         <Box ref={statsRef} data-feedback-area="Numbers under the map" sx={{
           flexShrink: 0, bgcolor: "#f4f6f8", borderTop: "1px solid #dfe3e8", px: 1.5, py: 1.25,
         }}>
-          <Stack direction="row" spacing={1} alignItems="stretch" flexWrap="wrap" useFlexGap>
+          {/* One row on a wide window, the labels wrapping inside their boxes,
+              so the strip stays short and the map keeps its height. */}
+          <Stack direction="row" spacing={1} alignItems="stretch" flexWrap={{ xs: "wrap", lg: "nowrap" }} useFlexGap>
             <Stat value={hazard.isolatedBuildings} label="buildings cut off" />
             <Stat value={hazard.hazardBuildings} label={`buildings ${hazardWords.inside}`} />
             <Stat value={hazard.isolatedRoads} label="roads cut off" />
@@ -1947,7 +1951,7 @@ export default function App() {
                 not look right is reported with a copy of it. Kept apart from
                 Share, at the end of this line. */}
             {runReady && (
-              <ReportLink build={buildRunReport} region={() => statsRef.current} sx={{ ml: 1, fontSize: 12 }} />
+              <ReportLink build={buildRunReport} region={() => statsRef.current} sx={{ ml: 1, fontSize: 13 }} />
             )}
           </Typography>
         </Box>
@@ -2043,7 +2047,7 @@ function GuideLauncher({ shape, onStart, buttonRef }: {
         width: circle ? LAUNCHER_SIZE : LAUNCHER_WIDE, height: LAUNCHER_SIZE,
         display: "flex", alignItems: "center", gap: 1, pl: "10px", pr: 0,
         overflow: "hidden", whiteSpace: "nowrap", cursor: "pointer",
-        font: "inherit", fontWeight: 700, fontSize: 15, color: "#fff",
+        font: "inherit", fontWeight: 700, fontSize: 16, color: "#fff",
         bgcolor: NIGHT_SKY, border: "2px solid #fff", borderRadius: 999,
         boxShadow: "0 4px 14px rgba(0,20,45,0.35)",
         transition: "left 700ms ease, bottom 700ms ease, transform 700ms ease, "
@@ -2098,7 +2102,7 @@ function MapGuide({ ex, step, steps, color, nudged, onStep, onEnd }: {
   }, [step]);
   const titleId = React.useId();
   const button = {
-    font: "inherit", fontWeight: 700, fontSize: 13.5, cursor: "pointer",
+    font: "inherit", fontWeight: 700, fontSize: 14.5, cursor: "pointer",
     px: 1.75, py: 0.7, borderRadius: 999, border: "1.5px solid #fff",
   } as const;
   // --guide-room is the height there is to fill: the room above the road in
@@ -2114,7 +2118,7 @@ function MapGuide({ ex, step, steps, color, nudged, onStep, onEnd }: {
     }}>
       <Stack direction="row" alignItems="center" justifyContent="space-between" sx={{ flexShrink: 0 }}>
         <Typography id={`${titleId}-n`} sx={{
-          fontSize: 11.5, fontWeight: 700, letterSpacing: "0.06em",
+          fontSize: 12.5, fontWeight: 700, letterSpacing: "0.06em",
           textTransform: "uppercase", color: "rgba(255,255,255,0.72)",
         }}>
           Quick guide, step {step + 1} of {steps.length}
@@ -2136,7 +2140,7 @@ function MapGuide({ ex, step, steps, color, nudged, onStep, onEnd }: {
       {s.place === "road" && (
         <Stack direction="row" spacing={1} alignItems="center" sx={{ mt: 0.5, flexShrink: 0 }}>
           {color && <Box sx={{ width: 22, height: 5, borderRadius: "2px", bgcolor: color, flexShrink: 0 }} />}
-          <Typography sx={{ fontSize: 12.5, color: "rgba(255,255,255,0.82)" }}>
+          <Typography sx={{ fontSize: 13.5, color: "rgba(255,255,255,0.82)" }}>
             {ex.road}, {ex.countyLabel} County
           </Typography>
         </Stack>
@@ -2152,22 +2156,22 @@ function MapGuide({ ex, step, steps, color, nudged, onStep, onEnd }: {
             mt: 1.25, px: 1.25, py: 1, borderRadius: 1.5,
             bgcolor: "rgba(255,255,255,0.14)", borderLeft: "4px solid #fff",
           }}>
-            <Typography sx={{ fontSize: 13.5, fontWeight: 600, lineHeight: 1.45 }}>{nudge(s.place)}</Typography>
+            <Typography sx={{ fontSize: 14.5, fontWeight: 600, lineHeight: 1.45 }}>{nudge(s.place)}</Typography>
           </Box>
         )}
 
-        <Typography id={titleId} sx={{ fontWeight: 700, fontSize: 16.5, mt: 1.25, mb: 0.75, lineHeight: 1.3 }}>
+        <Typography id={titleId} sx={{ fontWeight: 700, fontSize: 17.5, mt: 1.25, mb: 0.75, lineHeight: 1.3 }}>
           {s.title}
         </Typography>
         {s.lines.map((l) => (
-          <Typography key={l} sx={{ fontSize: 14, lineHeight: 1.55, mb: 0.9, color: "rgba(255,255,255,0.93)" }}>
+          <Typography key={l} sx={{ fontSize: 15, lineHeight: 1.55, mb: 0.9, color: "rgba(255,255,255,0.93)" }}>
             {l}
           </Typography>
         ))}
         {s.items && (
           <Box sx={{ borderLeft: "2px solid rgba(255,255,255,0.3)", pl: 1.25, mt: 0.25 }}>
             {s.items.map((it) => (
-              <Typography key={it.label} sx={{ fontSize: 13, lineHeight: 1.5, mb: 0.75, color: "rgba(255,255,255,0.9)" }}>
+              <Typography key={it.label} sx={{ fontSize: 14, lineHeight: 1.5, mb: 0.75, color: "rgba(255,255,255,0.9)" }}>
                 <Box component="span" sx={{ fontWeight: 700, color: "#fff" }}>{it.label}.</Box>{" "}
                 {it.text}
               </Typography>
@@ -2224,7 +2228,7 @@ function BasemapPicker({ value, onChange }: { value: BasemapKey; onChange: (k: B
           sx={{
             position: "absolute", top: 10, left: 10, zIndex: 3, gap: 0.75, height: 40, minWidth: 40,
             px: { xs: 0, md: 1.5 }, borderRadius: "20px", color: NIGHT_SKY, bgcolor: "#fff",
-            fontSize: 14, fontWeight: 700,
+            fontSize: 15, fontWeight: 700,
             boxShadow: open ? `0 2px 6px rgba(0,20,45,0.25), 0 0 0 2px ${BULLDOG_BLUE}` : "0 2px 6px rgba(0,20,45,0.25)",
             "&:hover": { bgcolor: "#eef2f7" },
             "&.Mui-focusVisible": { outline: `2px solid ${BULLDOG_BLUE}`, outlineOffset: 2 },
@@ -2299,7 +2303,7 @@ function MapLegend({ open, lit, onToggle, children }: {
           aria-expanded={open} aria-controls="map-legend" onClick={onToggle}
           sx={{
             flexShrink: 0, justifyContent: "flex-start", gap: 0.75, height: 40, minWidth: 40,
-            px: { xs: 0, md: 1.5 }, pr: { md: 1 }, color: NIGHT_SKY, fontSize: 14, fontWeight: 700,
+            px: { xs: 0, md: 1.5 }, pr: { md: 1 }, color: NIGHT_SKY, fontSize: 15, fontWeight: 700,
             borderRadius: "inherit", width: open ? "100%" : "auto",
             borderBottom: open ? "1px solid #e6e8eb" : "none",
             borderBottomLeftRadius: open ? 0 : undefined, borderBottomRightRadius: open ? 0 : undefined,
@@ -2428,9 +2432,9 @@ function Card({ title, guide, lit, children }: {
 function Stat({ label, value, sub }: { label: string; value: number | string; sub?: string[] }) {
   return (
     <Stack direction="row" spacing={1.25} alignItems="flex-end"
-      sx={{ border: "1px solid #ddd", borderRadius: 1.5, px: 1.25, py: 0.75, bgcolor: "#fff", flex: "1 1 auto" }}>
+      sx={{ border: "1px solid #ddd", borderRadius: 1.5, px: 1.25, py: 0.75, bgcolor: "#fff", flex: "1 1 auto", minWidth: 0 }}>
       <Box>
-        <Typography sx={{ fontSize: 28, lineHeight: 1, fontWeight: 800, color: NIGHT_SKY }}>
+        <Typography sx={{ fontSize: 29, lineHeight: 1, fontWeight: 800, color: NIGHT_SKY }}>
           {typeof value === "number" ? value.toLocaleString() : value}
         </Typography>
         <Typography variant="caption" color="text.secondary" sx={{ display: "block", lineHeight: 1.3, mt: 0.25 }}>

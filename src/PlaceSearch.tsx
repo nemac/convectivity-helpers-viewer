@@ -224,7 +224,7 @@ export default function PlaceSearch() {
             }}
             sx={{
               "& .MuiOutlinedInput-root": {
-                height: 40, py: 0, pl: 1, borderRadius: "20px", bgcolor: "#fff", fontSize: 14,
+                height: 40, py: 0, pl: 1, borderRadius: "20px", bgcolor: "#fff", fontSize: 15,
                 boxShadow: "0 2px 6px rgba(0,20,45,0.25)",
               },
               // 5.9:1 on white; MUI's faded default is too light to read

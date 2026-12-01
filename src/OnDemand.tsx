@@ -41,7 +41,7 @@ export const VISUALLY_HIDDEN = {
 // one-route warning (never orange or red).
 export const ERROR_BOX_SX = {
   px: 1.25, py: 0.75, borderRadius: 1.5, bgcolor: "#fff1c7", color: "#6b4b00",
-  fontSize: 13, fontWeight: 700, lineHeight: 1.4,
+  fontSize: 14, fontWeight: 700, lineHeight: 1.4,
 } as const;
 
 // ------------------------------------------------------------ where the work goes
@@ -57,14 +57,14 @@ export function TargetSwitch({ onSetup }: { onSetup?: () => void }) {
   const { target, localUp } = useApiTarget();
   useEffect(() => { checkLocal(); }, []);
   if (!import.meta.env.DEV || !TARGET_SWITCHABLE) return null;
-  const note = { fontSize: 12, color: "#57606a", lineHeight: 1.4, mt: 0.5 };
+  const note = { fontSize: 13, color: "#57606a", lineHeight: 1.4, mt: 0.5 };
   return (
     <Box sx={{ mt: 1.25 }}>
-      <Typography sx={{ fontSize: 12, fontWeight: 700, color: "#3a434d", mb: 0.5 }}>Send the work to</Typography>
+      <Typography sx={{ fontSize: 13, fontWeight: 700, color: "#3a434d", mb: 0.5 }}>Send the work to</Typography>
       {/* A switch (the user asked for a toggle switch): off is this
           computer, on is AWS. Always movable. */}
       <Stack direction="row" alignItems="center" spacing={0.5}>
-        <Typography component="span" sx={{ fontSize: 13, fontWeight: target === "local" ? 800 : 500,
+        <Typography component="span" sx={{ fontSize: 14, fontWeight: target === "local" ? 800 : 500,
           color: NIGHT_SKY }}>This computer</Typography>
         <Switch checked={target === "aws"}
           onChange={(e) => setApiTarget(e.target.checked ? "aws" : "local")}
@@ -73,17 +73,17 @@ export function TargetSwitch({ onSetup }: { onSetup?: () => void }) {
             "& .MuiSwitch-switchBase.Mui-checked": { color: NIGHT_SKY },
             "& .MuiSwitch-switchBase.Mui-checked + .MuiSwitch-track": { bgcolor: BULLDOG_BLUE, opacity: 0.6 },
           }} />
-        <Typography component="span" sx={{ fontSize: 13, fontWeight: target === "aws" ? 800 : 500, color: NIGHT_SKY }}>
+        <Typography component="span" sx={{ fontSize: 14, fontWeight: target === "aws" ? 800 : 500, color: NIGHT_SKY }}>
           AWS (live)
         </Typography>
       </Stack>
       {target === "aws" && <Typography sx={note}>AWS uses the real daily limits.</Typography>}
       {localUp === false && target === "local" && (
-        <Typography sx={{ ...ERROR_BOX_SX, fontSize: 12, mt: 0.75 }}>
+        <Typography sx={{ ...ERROR_BOX_SX, fontSize: 13, mt: 0.75 }}>
           The copy on this computer is not running, so this tool cannot run. Start Docker, then
           restart npm run dev:local.{" "}
           <Link component="button" underline="hover" onClick={onSetup}
-            sx={{ fontSize: 12, color: BULLDOG_BLUE, verticalAlign: "baseline" }}>
+            sx={{ fontSize: 13, color: BULLDOG_BLUE, verticalAlign: "baseline" }}>
             How to set it up
           </Link>
         </Typography>
@@ -135,28 +135,28 @@ export function DrawCard({ drawing, limits, limitsFailed, onStart, onCancel, onS
     }}>
       {drawing ? (
         <Button ref={buttonRef} fullWidth onClick={onCancel} sx={{
-          height: 44, borderRadius: 2, fontSize: 16, fontWeight: 800, letterSpacing: "0.02em", textTransform: "none",
+          height: 44, borderRadius: 2, fontSize: 17, fontWeight: 800, letterSpacing: "0.02em", textTransform: "none",
           color: DRAW_INK, bgcolor: "#fff", border: `2px solid ${DRAW_BUTTON}`, "&:hover": { bgcolor: "#eef8f3" },
         }}>
           Cancel drawing
         </Button>
       ) : (
         <Button ref={buttonRef} fullWidth disabled={none} onClick={onStart} startIcon={<EditIcon />} sx={{
-          height: 44, borderRadius: 2, fontSize: 16, fontWeight: 800, letterSpacing: "0.02em", textTransform: "none",
+          height: 44, borderRadius: 2, fontSize: 17, fontWeight: 800, letterSpacing: "0.02em", textTransform: "none",
           color: "#fff", bgcolor: DRAW_BUTTON, "&:hover": { bgcolor: DRAW_INK },
           "&.Mui-disabled": { bgcolor: "#c9d3cf", color: "#fff" },
         }}>
           Draw a hazard
         </Button>
       )}
-      <Typography variant="caption" color="text.secondary" sx={{ display: "block", mt: 1, lineHeight: 1.45, fontSize: 12.5 }}>
+      <Typography variant="caption" color="text.secondary" sx={{ display: "block", mt: 1, lineHeight: 1.45, fontSize: 13.5 }}>
         {drawing
           ? "Click each corner of the hazard. Double-click to finish. Press Backspace to undo a corner."
           : `Draw a flood, a closure or any other hazard in North Carolina, up to ${MAX_SQ_MI} square miles. `
             + "See which roads it cuts off within a 10-minute drive."}
       </Typography>
       {!drawing && limits && (
-        <Typography sx={{ mt: 0.75, fontSize: 12.5, fontWeight: 700, color: DRAW_INK }}>
+        <Typography sx={{ mt: 0.75, fontSize: 13.5, fontWeight: 700, color: DRAW_INK }}>
           {off ? (limits.cap_reached ? "Drawing is turned off until next month." : "Drawing is turned off for now.")
             : none ? "No more hazards can be drawn today. More are available after midnight, Eastern time."
             : `${limits.runs_left.toLocaleString()} of ${limits.runs_limit.toLocaleString()} hazards left to draw today`}
@@ -216,7 +216,7 @@ function ManualLink({ url, onClose, sx }: { url: string; onClose: () => void; sx
       boxShadow: "0 4px 14px rgba(0,20,45,0.18)", ...sx,
     }}>
       <Stack direction="row" alignItems="center" justifyContent="space-between">
-        <Typography sx={{ fontSize: 12.5, fontWeight: 700, color: NIGHT_SKY }}>Copy this link</Typography>
+        <Typography sx={{ fontSize: 13.5, fontWeight: 700, color: NIGHT_SKY }}>Copy this link</Typography>
         <RemoveButton name="this box" onRemove={onClose} closes />
       </Stack>
       <Box component="input" type="text" readOnly value={url} autoFocus
@@ -251,7 +251,7 @@ function CodeAsk({ onSubmit, onCancel, sx }: {
       onSubmit={(e: React.FormEvent) => { e.preventDefault(); if (code.trim()) onSubmit(code.trim()); }}
       sx={{ bgcolor: "#fff", border: `1.5px solid ${BULLDOG_BLUE}`, borderRadius: 1.5, p: 1, width: 260,
         maxWidth: "80vw", boxSizing: "border-box", boxShadow: "0 4px 14px rgba(0,20,45,0.18)", ...sx }}>
-      <Box component="label" sx={{ display: "flex", flexDirection: "column", gap: 0.5, fontSize: 12, fontWeight: 700,
+      <Box component="label" sx={{ display: "flex", flexDirection: "column", gap: 0.5, fontSize: 13, fontWeight: 700,
         color: NIGHT_SKY }}>
         Access code, to make the link
         <Box component="input" type="password" value={code} autoComplete="off" autoFocus
@@ -319,7 +319,7 @@ export function ShareButton({ link, label = "Share", title, small = false, below
       </Button>
       {problem && (
         <Box role="status" sx={{ ...ERROR_BOX_SX, position: "absolute", top: "100%", right: 0, mt: 0.5, zIndex: 3,
-          width: 240, fontSize: 12 }}>
+          width: 240, fontSize: 13 }}>
           {problem}
         </Box>
       )}
@@ -375,7 +375,7 @@ export function ShareNote({ note, onClose }: {
   return note.url
     ? <ManualLink url={note.url} onClose={onClose} sx={{ mt: 0.75, width: "auto" }} />
     : (
-      <Typography role="status" sx={{ mt: 0.75, fontSize: 12.5, fontWeight: 700, color: BULLDOG_BLUE }}>
+      <Typography role="status" sx={{ mt: 0.75, fontSize: 13.5, fontWeight: 700, color: BULLDOG_BLUE }}>
         Link to "{note.name}" copied.
       </Typography>
     );
@@ -544,7 +544,7 @@ export function DrawHint({ check, corners, canFinish, finishWhy = null, onFinish
   finishWhy?: string | null;
   anchor: [number, number] | null;
 }) {
-  const small = { font: "inherit", fontWeight: 700, fontSize: 13, cursor: "pointer", px: 1.5, py: 0.5,
+  const small = { font: "inherit", fontWeight: 700, fontSize: 14, cursor: "pointer", px: 1.5, py: 0.5,
     borderRadius: 999, border: "1.5px solid #fff" } as const;
   const sqOver = check ? check.sqMi > MAX_SQ_MI : false;
   const acrossOver = check ? check.acrossMi > MAX_ACROSS_MI : false;
@@ -571,7 +571,7 @@ export function DrawHint({ check, corners, canFinish, finishWhy = null, onFinish
         transform: `translate(${right ? "0" : "-100%"}, ${below ? "0" : "-100%"})`,
         bgcolor: "rgba(20,22,26,0.92)", color: "#fff", borderRadius: 2, px: 1.25, py: 0.75,
         border: "2px solid #fff",
-        display: "flex", alignItems: "center", gap: 1, fontSize: 13, whiteSpace: "nowrap",
+        display: "flex", alignItems: "center", gap: 1, fontSize: 14, whiteSpace: "nowrap",
         boxShadow: "0 2px 8px rgba(0,0,0,0.35)",
       }}>
         <Box component="button" type="button" onClick={onFinish}
@@ -647,7 +647,7 @@ function CursorTip({ children }: { children: React.ReactNode }) {
       bgcolor: "#1d2025", color: "#fff", border: "2px solid #fff", borderRadius: 1.5, px: 1.25, py: 0.6,
       // as wide as its longest line up to 300 px; a longer line ("Too big...")
       // wraps inside the box rather than running out of it
-      boxShadow: "0 2px 8px rgba(0,0,0,0.35)", fontSize: 12.5, lineHeight: 1.4, maxWidth: 300,
+      boxShadow: "0 2px 8px rgba(0,0,0,0.35)", fontSize: 13.5, lineHeight: 1.4, maxWidth: 300,
       width: "max-content", boxSizing: "border-box", whiteSpace: "normal", overflowWrap: "break-word",
     }}>
       {children}
@@ -746,7 +746,7 @@ export function MapBar({ children, spinner, onClose }: {
       // so the bar stands apart from the dark basemaps and the imagery
       bgcolor: "rgba(20,22,26,0.92)", color: "#fff", borderRadius: 2, pl: 1.75, pr: onClose ? 0.75 : 1.75, py: 0.9,
       border: "2px solid #fff",
-      display: "flex", alignItems: "center", gap: 1.25, fontSize: 13.5, maxWidth: 380, boxSizing: "border-box",
+      display: "flex", alignItems: "center", gap: 1.25, fontSize: 14.5, maxWidth: 380, boxSizing: "border-box",
       boxShadow: "0 4px 14px rgba(0,0,0,0.3)",
     }}>
       {spinner && <Spinner />}
@@ -960,7 +960,7 @@ export function RoutesBox({ ctx, basemap, onSave, removed = null, onGone, onShow
             routes the server kept; a set saved before it did has no id, and
             no Share button. */}
         <Stack direction="row" alignItems="flex-start" justifyContent="space-between" spacing={1}>
-          <Typography ref={titleRef} tabIndex={-1} sx={{ fontWeight: 700, fontSize: 14, lineHeight: 1.3, pt: 0.25, outline: "none" }}>
+          <Typography ref={titleRef} tabIndex={-1} sx={{ fontWeight: 700, fontSize: 15, lineHeight: 1.3, pt: 0.25, outline: "none" }}>
             Alternate routes if {road} closes
           </Typography>
           {ok && (routeId || reopened) && (
@@ -972,17 +972,17 @@ export function RoutesBox({ ctx, basemap, onSave, removed = null, onGone, onShow
             a copy of it. Under the title, away from Share and Download. */}
         <ReportLink build={buildReport} region={() => boxRef.current} sx={{ display: "block", mt: 0.25 }} />
         {reopened?.rebuilt && (
-          <Typography sx={{ fontSize: 12, color: "#57606a", mt: 0.25 }}>
+          <Typography sx={{ fontSize: 13, color: "#57606a", mt: 0.25 }}>
             Rebuilt from a tester's report. Worked out {savedDate(reopened.saved_at)}, {timeLeft(reopened.expires_at)}.
           </Typography>
         )}
         {reopened && !reopened.shared && (
-          <Typography sx={{ fontSize: 12, color: "#57606a", mt: 0.25 }}>
+          <Typography sx={{ fontSize: 13, color: "#57606a", mt: 0.25 }}>
             Saved {savedDate(reopened.saved_at)} as "{reopened.name}", {timeLeft(reopened.expires_at)}.
           </Typography>
         )}
         {reopened?.shared && !reopened.rebuilt && (
-          <Typography sx={{ fontSize: 12, color: "#57606a", mt: 0.25 }}>
+          <Typography sx={{ fontSize: 13, color: "#57606a", mt: 0.25 }}>
             From a shared link. Worked out {savedDate(reopened.saved_at)}, {timeLeft(reopened.expires_at)}.
           </Typography>
         )}
@@ -991,21 +991,21 @@ export function RoutesBox({ ctx, basemap, onSave, removed = null, onGone, onShow
           {ok ? (result.routes.length === 1 ? "1 alternate route is shown." : `${result.routes.length} alternate routes are shown.`)
             : result.message}
         </Box>
-        {!ok && <Typography sx={{ fontSize: 13, mt: 0.75, lineHeight: 1.5 }}>{result.message}</Typography>}
+        {!ok && <Typography sx={{ fontSize: 14, mt: 0.75, lineHeight: 1.5 }}>{result.message}</Typography>}
         {ok && result.open_road && (
-          <Typography sx={{ fontSize: 12, color: "#57606a", mt: 0.25 }}>
+          <Typography sx={{ fontSize: 13, color: "#57606a", mt: 0.25 }}>
             Driving this stretch normally: {result.open_road.minutes < 1 ? "under a minute" : mins(result.open_road.minutes)},{" "}
             {miles(result.open_road.miles)}.
           </Typography>
         )}
         {ok && result.segment?.direction_note && (
-          <Typography sx={{ fontSize: 12, color: "#57606a", mt: 0.25 }}>{result.segment.direction_note}</Typography>
+          <Typography sx={{ fontSize: 13, color: "#57606a", mt: 0.25 }}>{result.segment.direction_note}</Typography>
         )}
         {/* Fewer than three: said in bold above the routes, in pale yellow
             (never orange or red), with the reason kept under the routes. */}
         {ok && result.routes.length < 3 && (
           <Box role="note" sx={{ mt: 1, px: 1.25, py: 0.75, borderRadius: 1.5, bgcolor: "#fff1c7", color: "#6b4b00" }}>
-            <Typography sx={{ fontSize: 13, fontWeight: 800, lineHeight: 1.4 }}>
+            <Typography sx={{ fontSize: 14, fontWeight: 800, lineHeight: 1.4 }}>
               {result.routes.length === 1 ? "Only 1 alternate route is shown." : `Only ${result.routes.length} alternate routes are shown.`}
             </Typography>
           </Box>
@@ -1030,32 +1030,32 @@ export function RoutesBox({ ctx, basemap, onSave, removed = null, onGone, onShow
                   <Stack direction="row" alignItems="center" spacing={1} flexWrap="wrap" useFlexGap>
                     <Box sx={{
                       width: 20, height: 20, borderRadius: "50%", bgcolor: pal.colors[i % 3], color: pal.inks[i % 3],
-                      fontSize: 12, fontWeight: 800, display: "inline-flex", alignItems: "center",
+                      fontSize: 13, fontWeight: 800, display: "inline-flex", alignItems: "center",
                       justifyContent: "center", flexShrink: 0,
                     }}>{i + 1}</Box>
-                    <Typography sx={{ fontWeight: 700, fontSize: 13 }}>
+                    <Typography sx={{ fontWeight: 700, fontSize: 14 }}>
                       {r.extra_minutes > 0 || r.extra_miles > 0
                         ? `${mins(r.extra_minutes)} longer, ${miles(r.extra_miles)} farther`
                         : "No longer than the road itself"}
                     </Typography>
                     <Box component="span" sx={{
-                      fontSize: 12, fontWeight: 700, borderRadius: 999, px: 1, py: 0.25, bgcolor: tag.bg, color: tag.ink,
+                      fontSize: 13, fontWeight: 700, borderRadius: 999, px: 1, py: 0.25, bgcolor: tag.bg, color: tag.ink,
                     }}>{r.truck_label}</Box>
                   </Stack>
                   {r.truck_reason && r.truck_label !== "Truck safe" && (
-                    <Typography sx={{ fontSize: 12, color: "#57606a", mt: 0.5, lineHeight: 1.45 }}>{r.truck_reason}</Typography>
+                    <Typography sx={{ fontSize: 13, color: "#57606a", mt: 0.5, lineHeight: 1.45 }}>{r.truck_reason}</Typography>
                   )}
                   <ButtonBase onClick={() => setOpen(folded ? i : null)} aria-expanded={!folded}
-                    sx={{ mt: 0.5, fontSize: 12, fontWeight: 700, color: BULLDOG_BLUE, borderRadius: 1, px: 0.25 }}>
+                    sx={{ mt: 0.5, fontSize: 13, fontWeight: 700, color: BULLDOG_BLUE, borderRadius: 1, px: 0.25 }}>
                     {folded ? "Show directions" : "Hide directions"}
                     {folded ? <KeyboardArrowDownIcon sx={{ fontSize: 18 }} /> : <KeyboardArrowUpIcon sx={{ fontSize: 18 }} />}
                   </ButtonBase>
                   {!folded && (
                     <>
-                      <Box component="ol" sx={{ m: 0, mt: 0.5, pl: 2.5, fontSize: 13, lineHeight: 1.55 }}>
+                      <Box component="ol" sx={{ m: 0, mt: 0.5, pl: 2.5, fontSize: 14, lineHeight: 1.55 }}>
                         {r.steps.map((s, k) => <li key={k}>{s}</li>)}
                       </Box>
-                      <Typography sx={{ fontSize: 12, color: "#57606a", mt: 0.5 }}>
+                      <Typography sx={{ fontSize: 13, color: "#57606a", mt: 0.5 }}>
                         The whole route: {mins(r.minutes)}, {miles(r.miles)}.{r.note ? ` ${r.note}` : ""}
                       </Typography>
                     </>
@@ -1066,17 +1066,17 @@ export function RoutesBox({ ctx, basemap, onSave, removed = null, onGone, onShow
           </Stack>
         )}
         {ok && !anySafe && result.truck_summary && (
-          <Typography sx={{ fontSize: 12, mt: 1, lineHeight: 1.45 }}>{result.truck_summary}</Typography>
+          <Typography sx={{ fontSize: 13, mt: 1, lineHeight: 1.45 }}>{result.truck_summary}</Typography>
         )}
         {/* A limit the user wants stated on every result: bridge heights are
             not checked (not something the routing does). */}
         {ok && (
-          <Typography sx={{ fontSize: 12, color: "#57606a", mt: 0.75, lineHeight: 1.45 }}>
+          <Typography sx={{ fontSize: 13, color: "#57606a", mt: 0.75, lineHeight: 1.45 }}>
             The "Truck safe" label does not check bridge heights. Look out for low bridges.
           </Typography>
         )}
         {ok && result.fewer_routes && (
-          <Typography sx={{ fontSize: 12, color: "#57606a", mt: 0.75, lineHeight: 1.45 }}>{result.fewer_routes}</Typography>
+          <Typography sx={{ fontSize: 13, color: "#57606a", mt: 0.75, lineHeight: 1.45 }}>{result.fewer_routes}</Typography>
         )}
         {ok && (
           <>
@@ -1086,7 +1086,7 @@ export function RoutesBox({ ctx, basemap, onSave, removed = null, onGone, onShow
                 routesCsv(road, overtureId, result))}>
               Download routes (CSV)
             </Button>
-            <Typography sx={{ fontSize: 12, color: "#57606a", mt: 0.5 }}>
+            <Typography sx={{ fontSize: 13, color: "#57606a", mt: 0.5 }}>
               One row per step of each route, with the route's extra time and distance, the direction, and the step's miles.
             </Typography>
           </>
@@ -1094,14 +1094,14 @@ export function RoutesBox({ ctx, basemap, onSave, removed = null, onGone, onShow
         {ok && onSave && (!reopened || reopened.shared) && (
           <Box sx={{ mt: 1.25, pt: 1, borderTop: "1px solid #e3e7ea" }}>
             {savedAt ? (
-              <Typography ref={savedRef} tabIndex={-1} sx={{ fontSize: 13, fontWeight: 700, color: NIGHT_SKY, outline: "none" }}>
+              <Typography ref={savedRef} tabIndex={-1} sx={{ fontSize: 14, fontWeight: 700, color: NIGHT_SKY, outline: "none" }}>
                 Saved as "{saveName.trim() || road}". It is in "Your alternate routes" in the panel until {keptUntil}.
               </Typography>
             ) : (
               <>
                 <Stack direction="row" spacing={1} alignItems="flex-end">
                   <Box component="label" sx={{ flex: 1, minWidth: 0, display: "flex", flexDirection: "column", gap: 0.5,
-                    fontSize: 12, fontWeight: 700 }}>
+                    fontSize: 13, fontWeight: 700 }}>
                     Name
                     <Box component="input" type="text" value={saveName} maxLength={60}
                       onChange={(e: React.ChangeEvent<HTMLInputElement>) => setSaveName(e.target.value)}
@@ -1118,7 +1118,7 @@ export function RoutesBox({ ctx, basemap, onSave, removed = null, onGone, onShow
                     Save
                   </Button>
                 </Stack>
-                <Typography sx={{ fontSize: 12, color: "#57606a", mt: 0.5 }}>
+                <Typography sx={{ fontSize: 13, color: "#57606a", mt: 0.5 }}>
                   Optional. Keeps these routes in this browser until {keptUntil}. Opening them again uses none
                   of today's route requests.
                 </Typography>
@@ -1127,7 +1127,7 @@ export function RoutesBox({ ctx, basemap, onSave, removed = null, onGone, onShow
           </Box>
         )}
         <Link component="button" underline="hover" onClick={back}
-          sx={{ mt: 1, fontSize: 12, color: BULLDOG_BLUE, display: "block" }}>
+          sx={{ mt: 1, fontSize: 13, color: BULLDOG_BLUE, display: "block" }}>
           Back to this road's numbers
         </Link>
       </Box>
@@ -1140,7 +1140,7 @@ export function RoutesBox({ ctx, basemap, onSave, removed = null, onGone, onShow
       {/* as wide as the road's text above it */}
       <Box sx={{ mt: 1.25, pt: 1, borderTop: "1px solid #e3e7ea" }}>
         {askCode && (
-          <Box component="label" sx={{ display: "flex", flexDirection: "column", gap: 0.5, fontSize: 12, fontWeight: 700 }}>
+          <Box component="label" sx={{ display: "flex", flexDirection: "column", gap: 0.5, fontSize: 13, fontWeight: 700 }}>
             Access code
             <Box component="input" type="password" value={code} autoComplete="off" readOnly={busy}
               onChange={(e: React.ChangeEvent<HTMLInputElement>) => setCode(e.target.value)}
@@ -1155,7 +1155,7 @@ export function RoutesBox({ ctx, basemap, onSave, removed = null, onGone, onShow
         <Button ref={getRef} fullWidth variant="contained" disableElevation
           disabled={!overtureId || limits?.turned_off === true} aria-disabled={busy || undefined}
           onClick={ask} sx={{
-          mt: askCode ? 1 : 0, textTransform: "none", fontWeight: 700, fontSize: 14, bgcolor: BULLDOG_BLUE,
+          mt: askCode ? 1 : 0, textTransform: "none", fontWeight: 700, fontSize: 15, bgcolor: BULLDOG_BLUE,
           "&:hover": { bgcolor: NIGHT_SKY },
           ...(busy && { "&, &:hover": { bgcolor: "rgba(0, 0, 0, 0.12)", color: "rgba(0, 0, 0, 0.26)", cursor: "default" } }),
         }}>
@@ -1164,19 +1164,19 @@ export function RoutesBox({ ctx, basemap, onSave, removed = null, onGone, onShow
         {busy && (
           <Stack role="status" direction="row" spacing={1} alignItems="center" sx={{ mt: 0.75 }}>
             <CircularProgress size={14} thickness={6} sx={{ color: BULLDOG_BLUE }} aria-hidden="true" />
-            <Typography sx={{ fontSize: 13 }}>Finding alternate routes...</Typography>
+            <Typography sx={{ fontSize: 14 }}>Finding alternate routes...</Typography>
           </Stack>
         )}
         {error && <Box role="alert" sx={{ ...ERROR_BOX_SX, mt: 0.75 }}>{error}</Box>}
         <Stack direction="row" justifyContent="space-between" alignItems="center" sx={{ mt: 0.5 }}>
-          <Typography sx={{ fontSize: 12, color: "#57606a" }}>
+          <Typography sx={{ fontSize: 13, color: "#57606a" }}>
             {!limits ? "" : limits.turned_off
               ? (limits.cap_reached ? "The routes tool is turned off until next month." : "The routes tool is turned off for now.")
               : `${limits.routes_left.toLocaleString()} of ${limits.routes_limit.toLocaleString()} route requests left today`}
           </Typography>
           {/* never on the published site, which asks for the code every time */}
           {!askCode && CODE_REMEMBERED && (
-            <Link component="button" underline="hover" sx={{ fontSize: 12, color: BULLDOG_BLUE }}
+            <Link component="button" underline="hover" sx={{ fontSize: 13, color: BULLDOG_BLUE }}
               onClick={() => { setAskCode(true); setCode(""); }}>
               Change code
             </Link>

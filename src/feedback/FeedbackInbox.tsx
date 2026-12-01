@@ -74,7 +74,7 @@ export function FeedbackInboxPill() {
       onClick={() => setView(on ? "map" : "inbox")}
       sx={{
         flexShrink: 0, cursor: "pointer", borderRadius: 999, px: 1.5, py: 0.6, fontFamily: "inherit",
-        fontWeight: 700, fontSize: 14, lineHeight: "18px",
+        fontWeight: 700, fontSize: 15, lineHeight: "18px",
         border: "1.5px solid #fff", bgcolor: on ? "#fff" : "rgba(255,255,255,0.1)", color: on ? "#003865" : "#fff",
         "&:hover": { bgcolor: on ? "#fff" : "rgba(255,255,255,0.2)" },
         "&:focus-visible": { outline: "2px solid #fff", outlineOffset: 2 },
@@ -173,16 +173,16 @@ function InboxPanel({ width }: { width: number }) {
   return (
     <Box {...UI} component="aside" aria-label="Feedback inbox" sx={{
       width, flexShrink: 0, borderLeft: `1px solid ${FB.line}`, bgcolor: "#fafbfc", color: FB.ink,
-      display: "flex", flexDirection: "column", minHeight: 0, fontSize: 13.5,
+      display: "flex", flexDirection: "column", minHeight: 0, fontSize: 14.5,
     }}>
       <Box sx={{ px: 1.5, pt: 1.25, pb: 1, borderBottom: `1px solid ${FB.line}`, display: "flex", flexDirection: "column", gap: 1 }}>
         <Box sx={{ display: "flex", alignItems: "center", gap: 1 }}>
-          <Box component="h2" sx={{ m: 0, fontSize: 16, color: "#003865", mr: "auto" }}>Feedback inbox</Box>
-          <Btn onClick={() => reloadItems()} disabled={loading} sx={{ fontSize: 12, py: 0.25 }}>
+          <Box component="h2" sx={{ m: 0, fontSize: 17, color: "#003865", mr: "auto" }}>Feedback inbox</Box>
+          <Btn onClick={() => reloadItems()} disabled={loading} sx={{ fontSize: 13, py: 0.25 }}>
             {loading ? "Loading..." : "Refresh"}
           </Btn>
           <Btn onClick={() => { setView("map"); focusLater(() => document.getElementById(PILL_ID)); }}
-            aria-label="Close the inbox" sx={{ fontSize: 12, py: 0.25 }}>Close</Btn>
+            aria-label="Close the inbox" sx={{ fontSize: 13, py: 0.25 }}>Close</Btn>
         </Box>
         <SourcePicker />
         {local && loaded && items.length > 0 && (
@@ -200,7 +200,7 @@ function InboxPanel({ width }: { width: number }) {
             onChange={(e: React.ChangeEvent<HTMLSelectElement>) => setTester(e.target.value)}
             sx={{
               border: `1px solid ${tester === "all" ? FB.line : "#003865"}`, borderRadius: 999, px: 1, py: "1px",
-              fontSize: 12.5, fontWeight: 700, fontFamily: "inherit", bgcolor: tester === "all" ? "#fff" : "#003865",
+              fontSize: 13.5, fontWeight: 700, fontFamily: "inherit", bgcolor: tester === "all" ? "#fff" : "#003865",
               color: tester === "all" ? FB.ink : "#fff",
             }}>
             <option value="all">All testers</option>
@@ -216,7 +216,7 @@ function InboxPanel({ width }: { width: number }) {
         {/* kept in the page when empty, only out of sight, so the words
             are read out when they arrive */}
         <Box role="status" sx={{
-          color: FB.done, fontWeight: 700, fontSize: 12.5,
+          color: FB.done, fontWeight: 700, fontSize: 13.5,
           // "1px", not 1: MUI reads 1 as 100%, a window-sized box that let
           // the whole page scroll when a pin's item was scrolled into view
           "&:empty": { position: "absolute", width: "1px", height: "1px", overflow: "hidden", clipPath: "inset(50%)" },
@@ -264,7 +264,7 @@ function SourcePicker() {
   );
   return (
     <Box role="group" aria-label="Read the feedback from"
-      sx={{ display: "flex", flexWrap: "wrap", gap: 0.6, alignItems: "center", fontSize: 12.5 }}>
+      sx={{ display: "flex", flexWrap: "wrap", gap: 0.6, alignItems: "center", fontSize: 13.5 }}>
       <Box component="span" sx={{ color: FB.gray, fontWeight: 700 }}>Read from</Box>
       {opt("local", "This computer")}
       {opt("aws", "AWS (live)")}
@@ -275,7 +275,7 @@ function SourcePicker() {
 function Filter({ on, onClick, children }: { on: boolean; onClick: () => void; children: React.ReactNode }) {
   return (
     <Box component="button" type="button" aria-pressed={on} onClick={onClick} sx={{
-      border: `1px solid ${on ? "#003865" : FB.line}`, borderRadius: 999, px: 1, py: "1px", fontSize: 12.5,
+      border: `1px solid ${on ? "#003865" : FB.line}`, borderRadius: 999, px: 1, py: "1px", fontSize: 13.5,
       fontWeight: 700, fontFamily: "inherit", cursor: "pointer",
       bgcolor: on ? "#003865" : "#fff", color: on ? "#fff" : FB.ink,
       "&:focus-visible": { outline: "2px solid #003DA5", outlineOffset: 2 },
@@ -304,11 +304,11 @@ function InboxItem({ item, n, picked, onBig, canDelete, onDeleted }: {
           <Chip kind={item.kind} />{" "}
           {span ? <>"{span.old}" <Arrow /> "{span.new}"</> : item.text}
           {item.kind === "words" && item.why && (
-            <Box sx={{ color: FB.gray, fontSize: 12.5, mt: 0.25 }}>Why: {item.why}</Box>
+            <Box sx={{ color: FB.gray, fontSize: 13.5, mt: 0.25 }}>Why: {item.why}</Box>
           )}
         </Box>
         {ctx && <ContextLine item={item} summary={contextSummary(ctx)} simplified={!!ctx.simplified} />}
-        <Box sx={{ color: FB.gray, fontSize: 12, mt: 0.5, display: "flex", gap: 1, flexWrap: "wrap", alignItems: "center" }}>
+        <Box sx={{ color: FB.gray, fontSize: 13, mt: 0.5, display: "flex", gap: 1, flexWrap: "wrap", alignItems: "center" }}>
           <span>{item.name || "No name"} · {shortDate(item.created_at)}</span>
           <span>{item.target?.area}</span>
           <Box component="button" type="button" onClick={() => showItem(item, n)} sx={{
@@ -400,7 +400,7 @@ function ClearAll({ count, onCleared }: { count: number; onCleared: (n: number) 
   if (!asking) {
     return (
       <Box component="button" type="button" ref={openRef} onClick={() => setAsking(true)} sx={{
-        alignSelf: "flex-start", border: "none", bgcolor: "transparent", p: 0, font: "inherit", fontSize: 12.5,
+        alignSelf: "flex-start", border: "none", bgcolor: "transparent", p: 0, font: "inherit", fontSize: 13.5,
         fontWeight: 700, color: "#003DA5", cursor: "pointer", textDecoration: "underline", textUnderlineOffset: 2,
         "&:focus-visible": { outline: "2px solid #003DA5", outlineOffset: 2 },
       }}>Clear all test feedback on this computer</Box>
@@ -413,7 +413,7 @@ function ClearAll({ count, onCleared }: { count: number; onCleared: (n: number) 
   );
 }
 
-const btnSx = { fontSize: 12, py: 0, px: 1, minHeight: 24, "&[aria-disabled='true']": { opacity: 0.5, cursor: "default" } };
+const btnSx = { fontSize: 13, py: 0, px: 1, minHeight: 24, "&[aria-disabled='true']": { opacity: 0.5, cursor: "default" } };
 
 // The inline question both use: its words, Yes and No. Escape is No.
 function Confirm({ label, busy, err, onYes, onNo, noRef, yesLabel, noLabel, sx }: {
@@ -423,13 +423,13 @@ function Confirm({ label, busy, err, onYes, onNo, noRef, yesLabel, noLabel, sx }
   return (
     <Box role="group" aria-label={label}
       onKeyDown={(e: React.KeyboardEvent) => { if (e.key === "Escape" && !busy) { e.stopPropagation(); onNo(); } }}
-      sx={{ display: "inline-flex", flexWrap: "wrap", alignItems: "center", gap: 0.6, fontSize: 12.5, ...sx }}>
+      sx={{ display: "inline-flex", flexWrap: "wrap", alignItems: "center", gap: 0.6, fontSize: 13.5, ...sx }}>
       <Box component="span" sx={{ fontWeight: 700, color: FB.ink }}>{busy ? "Deleting..." : label}</Box>
       {/* aria-disabled, not disabled, while it works: a disabled button
           drops focus to the page the moment it is pressed */}
       <Btn onClick={onYes} aria-disabled={busy} aria-label={yesLabel} sx={btnSx}>Yes</Btn>
       <Btn onClick={() => { if (!busy) onNo(); }} aria-disabled={busy} aria-label={noLabel} ref={noRef} sx={btnSx}>No</Btn>
-      {err && <NoteBox role="alert" sx={{ mt: 0.5, fontSize: 12.5, flexBasis: "100%" }}>{err}</NoteBox>}
+      {err && <NoteBox role="alert" sx={{ mt: 0.5, fontSize: 13.5, flexBasis: "100%" }}>{err}</NoteBox>}
     </Box>
   );
 }
@@ -441,14 +441,14 @@ function ContextLine({ item, summary, simplified }: { item: FeedbackItem; summar
   const { rebuilds } = useFeedback();
   const r = rebuilds[item.id];
   return (
-    <Box sx={{ mt: 0.5, fontSize: 12.5 }}>
+    <Box sx={{ mt: 0.5, fontSize: 13.5 }}>
       <Box sx={{ display: "flex", gap: 1, alignItems: "center", flexWrap: "wrap" }}>
         <Box component="span" sx={{ fontWeight: 700, color: FB.ink }}>{summary}</Box>
         {/* aria-disabled, not disabled: a disabled button loses focus to the
             page the moment it is pressed. rebuildItem ignores repeat presses. */}
         <Btn onClick={() => rebuildItem(item)} aria-disabled={r?.state === "working"}
           aria-label={`Rebuild: ${summary}`}
-          sx={{ fontSize: 12, py: 0, px: 1, "&[aria-disabled='true']": { opacity: 0.5, cursor: "default" } }}>
+          sx={{ fontSize: 13, py: 0, px: 1, "&[aria-disabled='true']": { opacity: 0.5, cursor: "default" } }}>
           Rebuild
         </Btn>
       </Box>
@@ -456,7 +456,7 @@ function ContextLine({ item, summary, simplified }: { item: FeedbackItem; summar
         <Box sx={{ color: FB.gray, mt: 0.25 }}>The copy was thinned to fit, so its lines are simplified.</Box>
       )}
       {r && (r.state === "failed" || r.differs ? (
-        <NoteBox role="status" sx={{ mt: 0.5, fontSize: 12.5 }}>{r.note}</NoteBox>
+        <NoteBox role="status" sx={{ mt: 0.5, fontSize: 13.5 }}>{r.note}</NoteBox>
       ) : (
         <Box role="status" sx={{ mt: 0.5, color: r.state === "done" ? FB.done : FB.gray, fontWeight: 700 }}>{r.note}</Box>
       ))}
@@ -490,7 +490,7 @@ function Thumb({ item, onOpen }: { item: FeedbackItem; onOpen: () => void }) {
           <Box component="img" src={url} alt="" sx={{ width: "100%", height: "100%", objectFit: "cover", display: "block" }} />
         </Box>
       ) : (
-        <Box component="span" sx={{ fontSize: 10.5, color: FB.gray, textAlign: "center", px: 0.5 }}>
+        <Box component="span" sx={{ fontSize: 11.5, color: FB.gray, textAlign: "center", px: 0.5 }}>
           {url === null ? "No picture" : ""}
         </Box>
       )}

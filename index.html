@@ -19,7 +19,7 @@
          nothing, so it has no tip. */
       .route-docked .maplibregl-popup-tip { display: none; }
       /* Right padding clears the close button, which sits over the content. */
-      .maplibregl-popup-content { padding: 11px 34px 12px 13px; border-radius: 6px; font-size: 13px; line-height: 1.5; }
+      .maplibregl-popup-content { padding: 11px 34px 12px 13px; border-radius: 6px; font-size: 14px; line-height: 1.5; }
       /* MapLibre's default close button is a few pixels across and easy to miss.
          Its "x" character is swapped for the same 18 px X icon (Material's
          Close) that every other close button on the page uses. */
@@ -69,6 +69,9 @@
       /* The map's credits link is underlined, so it is not told apart by
          color alone. */
       .maplibregl-ctrl-attrib a { text-decoration: underline; }
+      /* a long credits line wraps beside the scale bar, never over it */
+      .maplibregl-ctrl-bottom-right .maplibregl-ctrl-attrib { max-width: calc(100vw - 140px); }
+      .maplibregl-map .maplibregl-ctrl-bottom-right { left: 130px; display: flex; justify-content: flex-end; }
       /* The guide popup on a first visit, in Night Sky (#003865 in src/brand.ts).
          The tip is recolored on whichever side MapLibre has anchored it. */
       /* With the same 2 px white rim and white tip as the hazard's popup, so

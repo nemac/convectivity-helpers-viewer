@@ -1476,7 +1476,7 @@ export default function MapView({
       if (allRoads && !m.getSource("all-roads")) {
         m.addSource("all-roads", {
           type: "vector", url: `pmtiles://${new URL(ALL_ROADS_TILES, TILES_BASE).href}`,
-          attribution: "Roads: Overture Maps Foundation, © OpenStreetMap contributors (ODbL)",
+          attribution: "Roads: Overture Maps, © OpenStreetMap (ODbL)",
         } as any);
         for (const l of ALL_ROADS_LAYERS) m.addLayer(l, "mask-fill");
       }
@@ -2386,23 +2386,23 @@ function describeHazard(h: Hazard): string {
     ...h.about.slice(1),
   ];
   return `<div style="font-family:Figtree,Helvetica,Arial,sans-serif;max-width:380px;color:#fff">`
-    + `<div style="font-size:12px;letter-spacing:0.06em;text-transform:uppercase;color:#c9ced4;font-weight:700">${escapeHtml(kind)}</div>`
-    + `<div style="font-weight:700;font-size:14px;line-height:1.3;margin-top:1px">${escapeHtml(h.label)}</div>`
-    + lines.map((l) => `<div style="font-size:13px;line-height:1.5;margin-top:5px">${escapeHtml(l)}</div>`).join("")
+    + `<div style="font-size:13px;letter-spacing:0.06em;text-transform:uppercase;color:#c9ced4;font-weight:700">${escapeHtml(kind)}</div>`
+    + `<div style="font-weight:700;font-size:15px;line-height:1.3;margin-top:1px">${escapeHtml(h.label)}</div>`
+    + lines.map((l) => `<div style="font-size:14px;line-height:1.5;margin-top:5px">${escapeHtml(l)}</div>`).join("")
     + `</div>`;
 }
 
 function renderPopup(primary: string, type: string, rank: string, sections: Section[],
                      footnote: string, maxWidth: number): string {
   const body = sections.map(({ heading, rows, lines, lead }) => {
-    const head = `<div style="font-size:12px;color:#57606a;text-transform:uppercase;`
+    const head = `<div style="font-size:13px;color:#57606a;text-transform:uppercase;`
       + `letter-spacing:0.05em;margin:8px 0 3px">${escapeHtml(heading)}</div>`;
     if (lines) {
       return head + lines.map((l, i) =>
-        `<div style="font-size:13px;${lead && i === 0 ? "font-weight:700;" : ""}line-height:1.5`
+        `<div style="font-size:14px;${lead && i === 0 ? "font-weight:700;" : ""}line-height:1.5`
         + `${lead && i === 0 ? ";margin-bottom:3px" : ""}">${escapeHtml(l)}</div>`).join("");
     }
-    return head + `<table style="border-collapse:collapse;font-size:13px">`
+    return head + `<table style="border-collapse:collapse;font-size:14px">`
       + (rows ?? []).map(([k, v]) =>
           `<tr><td style="color:#57606a;padding:2px 12px 2px 0;vertical-align:top">${escapeHtml(k)}</td>`
           + `<td style="font-weight:600;padding:2px 0">${escapeHtml(v)}</td></tr>`).join("")
@@ -2411,11 +2411,11 @@ function renderPopup(primary: string, type: string, rank: string, sections: Sect
 
   return `
     <div style="font-family:Figtree,Helvetica,Arial,sans-serif;max-width:${maxWidth}px">
-      <div style="font-weight:700;font-size:14px;line-height:1.3">${escapeHtml(primary)}</div>
-      <div style="color:#57606a;font-size:12px">${escapeHtml(type)}</div>
-      ${rank ? `<div style="font-size:13px;margin-top:7px">${rank}</div>` : ""}
+      <div style="font-weight:700;font-size:15px;line-height:1.3">${escapeHtml(primary)}</div>
+      <div style="color:#57606a;font-size:13px">${escapeHtml(type)}</div>
+      ${rank ? `<div style="font-size:14px;margin-top:7px">${rank}</div>` : ""}
       ${body}
-      ${footnote ? `<div style="font-size:12px;color:#57606a;line-height:1.45;`
+      ${footnote ? `<div style="font-size:13px;color:#57606a;line-height:1.45;`
         + `margin-top:8px;border-top:1px solid #e3e7ea;padding-top:5px">`
         + `${escapeHtml(footnote)}</div>` : ""}
     </div>`;

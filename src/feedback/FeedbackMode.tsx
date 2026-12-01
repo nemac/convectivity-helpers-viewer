@@ -57,7 +57,7 @@ export function FeedbackSwitch() {
       sx={{
         display: "flex", alignItems: "center", gap: 0.75, flexShrink: 0, cursor: "pointer",
         bgcolor: FB.green, color: "#fff", borderRadius: 999, border: "2px solid #fff",
-        pl: 0.75, pr: 1.4, py: 0.5, fontFamily: "inherit", fontWeight: 800, fontSize: 13, lineHeight: "18px",
+        pl: 0.75, pr: 1.4, py: 0.5, fontFamily: "inherit", fontWeight: 800, fontSize: 14, lineHeight: "18px",
         "&:hover": { bgcolor: "#16702f" },
         "&:focus-visible": { outline: "2px solid #fff", outlineOffset: 2 },
       }}>
@@ -88,7 +88,7 @@ export function FeedbackStrip() {
   const devNote = import.meta.env.DEV && TARGET_SWITCHABLE;
   return (
     <Box {...UI} role="status" sx={{
-      bgcolor: FB.greenBg, color: FB.done, fontWeight: 700, fontSize: 14, px: 2, py: 0.75, flexShrink: 0,
+      bgcolor: FB.greenBg, color: FB.done, fontWeight: 700, fontSize: 15, px: 2, py: 0.75, flexShrink: 0,
       borderBottom: `1px solid ${FB.greenLine}`, display: "flex", gap: 1.25, alignItems: "center", flexWrap: "wrap",
     }}>
       {end.ended && !import.meta.env.DEV ? (
@@ -98,7 +98,7 @@ export function FeedbackStrip() {
           {/* Every control and the map work as usual; plain words take a
               suggestion, and Alt+click gives feedback on anything. */}
           <span>The app works as usual. Click any words to suggest a change. Alt+click anything, or a spot on the map, to comment.</span>
-          <Box component="span" sx={{ fontWeight: 500, color: FB.gray, fontSize: 13 }}>
+          <Box component="span" sx={{ fontWeight: 500, color: FB.gray, fontSize: 14 }}>
             Alt is Option on a Mac.
           </Box>
         </>
@@ -106,7 +106,7 @@ export function FeedbackStrip() {
       {devNote && (
         // Only on the dev server: where items go, and the end date, since
         // the switch shows here even after testers can no longer see it.
-        <Box component="span" sx={{ fontWeight: 500, color: FB.ink, fontSize: 13 }}>
+        <Box component="span" sx={{ fontWeight: 500, color: FB.ink, fontSize: 14 }}>
           Sending to {feedbackTarget() === "local" ? "this computer" : "AWS (live)"}.
           {end.endsAt && (end.ended
             ? ` Feedback ended after ${lastDay(end.endsAt)}: testers no longer see the switch, and new items are refused. It shows here because this is the dev server.`
@@ -131,7 +131,7 @@ export function FeedbackStrip() {
             <Box component="button" type="button" onClick={resetMine}
               title="Forget the pins and count of what this browser sent. The feedback itself is kept."
               sx={{
-                border: "none", bgcolor: "transparent", p: 0, font: "inherit", fontSize: 12, fontWeight: 600,
+                border: "none", bgcolor: "transparent", p: 0, font: "inherit", fontSize: 13, fontWeight: 600,
                 color: FB.ink, cursor: "pointer", textDecoration: "underline", textUnderlineOffset: 2,
                 "&:focus-visible": { outline: "2px solid #003DA5", outlineOffset: 2 },
               }}>Reset my sent count</Box>
@@ -188,9 +188,9 @@ function NameDialog() {
         onKeyDown={(e) => { if (e.key === "Escape") { e.stopPropagation(); closeNameDialog(); } }}
         sx={{
           bgcolor: "#fff", color: FB.ink, borderRadius: "12px", boxShadow: "0 8px 30px rgba(0,0,0,.3)",
-          p: 2.5, width: 380, maxWidth: "100%", boxSizing: "border-box", fontSize: 14,
+          p: 2.5, width: 380, maxWidth: "100%", boxSizing: "border-box", fontSize: 15,
         }}>
-        <Box component="h2" id="fb-name-title" sx={{ m: 0, mb: 0.75, fontSize: 18, color: "#003865" }}>
+        <Box component="h2" id="fb-name-title" sx={{ m: 0, mb: 0.75, fontSize: 19, color: "#003865" }}>
           {title}
         </Box>
         <Box component="p" sx={{ m: 0, mb: 1.5, color: FB.gray, lineHeight: 1.45 }}>
@@ -200,7 +200,7 @@ function NameDialog() {
         {needCode && (
           <>
             <Field label="Feedback code" value={code} onChange={setCode} autoComplete="off" type="password" />
-            <Box component="p" sx={{ m: 0, mt: -0.25, color: FB.gray, fontSize: 12.5, lineHeight: 1.4 }}>
+            <Box component="p" sx={{ m: 0, mt: -0.25, color: FB.gray, fontSize: 13.5, lineHeight: 1.4 }}>
               The code you were given with the link. It is kept until you close this tab.
             </Box>
           </>
@@ -222,13 +222,13 @@ function Field({ label, value, onChange, autoComplete, type = "text", disabled, 
   disabled?: boolean; inputRef?: React.Ref<HTMLInputElement>;
 }) {
   return (
-    <Box component="label" sx={{ display: "block", mb: 1, fontWeight: 700, fontSize: 13 }}>
+    <Box component="label" sx={{ display: "block", mb: 1, fontWeight: 700, fontSize: 14 }}>
       {label}
       <Box component="input" type={type} value={value} autoComplete={autoComplete} maxLength={120}
         disabled={disabled} ref={inputRef}
         onChange={(e: React.ChangeEvent<HTMLInputElement>) => onChange(e.target.value)}
         sx={{
-          display: "block", width: "100%", boxSizing: "border-box", mt: 0.5, px: 1, py: 0.75, fontSize: 14,
+          display: "block", width: "100%", boxSizing: "border-box", mt: 0.5, px: 1, py: 0.75, fontSize: 15,
           fontFamily: "inherit", border: `1.5px solid ${FB.line}`, borderRadius: "6px", color: FB.ink,
           // the same ring as every other field in the app, not just a
           // darker border, so keyboard users can see where they are
@@ -556,7 +556,7 @@ export function FeedbackLayer({ onRestore, onOpenDoc, onRebuild }: FeedbackLayer
       {sent && createPortal(
         <Box {...UI} {...SKIP} role="status" sx={{
           position: "fixed", left: "50%", bottom: 28, transform: "translateX(-50%)", zIndex: Z.pop,
-          bgcolor: FB.green, color: "#fff", fontWeight: 800, fontSize: 14, borderRadius: 999, px: 2, py: 0.75,
+          bgcolor: FB.green, color: "#fff", fontWeight: 800, fontSize: 15, borderRadius: 999, px: 2, py: 0.75,
           border: "2px solid #fff", boxShadow: "0 2px 10px rgba(0,0,0,.3)", fontFamily: "Figtree, sans-serif",
         }}>Sent. Thank you.</Box>,
         document.body,
@@ -591,7 +591,7 @@ function HoverBox({ rect, kind, alt = false, spot = false }: { rect: Rect; kind:
         position: "fixed", left: Math.max(4, Math.min(rect.left, window.innerWidth - 230)),
         top: tipAbove ? rect.top - 32 : rect.top + rect.height + 6,
         bgcolor: FB.ink, color: "#fff", border: "2px solid #fff", borderRadius: "8px", px: 1, py: 0.25,
-        fontSize: 12, fontWeight: 700, whiteSpace: "nowrap", boxShadow: "0 2px 8px rgba(0,0,0,.3)",
+        fontSize: 13, fontWeight: 700, whiteSpace: "nowrap", boxShadow: "0 2px 8px rgba(0,0,0,.3)",
         fontFamily: "Figtree, sans-serif",
       }}>
         {spot ? "Alt+click to comment on this spot"
@@ -750,13 +750,13 @@ function Popover({ draft, onChange, onClose, onSent }: {
   };
 
   const fieldSx = {
-    display: "block", width: "100%", boxSizing: "border-box", fontFamily: "inherit", fontSize: 13.5,
+    display: "block", width: "100%", boxSizing: "border-box", fontFamily: "inherit", fontSize: 14.5,
     lineHeight: 1.45, color: FB.ink, borderRadius: "6px", px: 1, py: 0.75, resize: "vertical" as const,
     border: `1.5px solid #003DA5`, "&:focus": { outline: "2px solid #003DA5", outlineOffset: 1 },
     "&:disabled": { bgcolor: "#f6f8fa" },
   };
   const link = {
-    border: "none", bgcolor: "transparent", p: 0, mr: "auto", font: "inherit", fontSize: 12.5, fontWeight: 700,
+    border: "none", bgcolor: "transparent", p: 0, mr: "auto", font: "inherit", fontSize: 13.5, fontWeight: 700,
     color: "#003DA5", cursor: "pointer", textDecoration: "underline", textUnderlineOffset: 2,
     "&:focus-visible": { outline: "2px solid #003DA5", outlineOffset: 2 },
   };
@@ -778,9 +778,9 @@ function Popover({ draft, onChange, onClose, onSent }: {
         position: "fixed", zIndex: Z.pop, left: pos?.left ?? -9999, top: pos?.top ?? 0, visibility: pos ? "visible" : "hidden",
         width: POP_W, maxWidth: "calc(100vw - 16px)", maxHeight: "calc(100vh - 16px)", overflowY: "auto",
         boxSizing: "border-box", bgcolor: "#fff", color: FB.ink, borderRadius: "10px", border: `1px solid ${FB.line}`,
-        boxShadow: "0 6px 22px rgba(0,0,0,.28)", p: 1.5, fontSize: 13.5, fontFamily: "Figtree, sans-serif",
+        boxShadow: "0 6px 22px rgba(0,0,0,.28)", p: 1.5, fontSize: 14.5, fontFamily: "Figtree, sans-serif",
       }}>
-      <Box component="h2" id="fb-pop-title" sx={{ m: 0, mb: 0.75, fontSize: 14, color: "#003865", lineHeight: 1.3 }}>
+      <Box component="h2" id="fb-pop-title" sx={{ m: 0, mb: 0.75, fontSize: 15, color: "#003865", lineHeight: 1.3 }}>
         {isWords ? "Suggest a change" : `Comment on: ${draft.area}`}
       </Box>
 
@@ -790,7 +790,7 @@ function Popover({ draft, onChange, onClose, onSent }: {
             rows={rows(words)} spellCheck
             onChange={(e: React.ChangeEvent<HTMLTextAreaElement>) => { setWords(e.target.value); touch(); }}
             sx={fieldSx} />
-          <Box sx={{ color: FB.gray, fontSize: 12, mt: 0.5 }}>
+          <Box sx={{ color: FB.gray, fontSize: 13, mt: 0.5 }}>
             Type over the words. Plain text only, no bold or links.
           </Box>
           {changed && (
@@ -798,11 +798,11 @@ function Popover({ draft, onChange, onClose, onSent }: {
               mt: 1, p: 1, borderRadius: "6px", bgcolor: "#f6f8fa", border: `1px solid ${FB.line}`, lineHeight: 1.5,
               maxHeight: 160, overflowY: "auto",
             }}>
-              <Box sx={{ fontSize: 11.5, fontWeight: 800, color: FB.gray, mb: 0.25 }}>Your change</Box>
+              <Box sx={{ fontSize: 12.5, fontWeight: 800, color: FB.gray, mb: 0.25 }}>Your change</Box>
               <WordDiff a={draft.original ?? ""} b={words} />
             </Box>
           )}
-          <Box component="label" sx={{ display: "block", mt: 1, fontSize: 12.5, fontWeight: 700, color: FB.gray }}>
+          <Box component="label" sx={{ display: "block", mt: 1, fontSize: 13.5, fontWeight: 700, color: FB.gray }}>
             Why? (optional)
             <Box component="input" value={why} disabled={busy} maxLength={4000}
               onChange={(e: React.ChangeEvent<HTMLInputElement>) => { setWhy(e.target.value); touch(); }}
@@ -813,7 +813,7 @@ function Popover({ draft, onChange, onClose, onSent }: {
         <>
           {draft.context && (
             // said before the box, so it is read before the tester types
-            <Box id="fb-pop-context" sx={{ color: FB.gray, fontSize: 12.5, mb: 0.75, lineHeight: 1.4 }}>
+            <Box id="fb-pop-context" sx={{ color: FB.gray, fontSize: 13.5, mb: 0.75, lineHeight: 1.4 }}>
               A copy of this result goes with your comment, so it can be looked into after it expires.
             </Box>
           )}
@@ -823,7 +823,7 @@ function Popover({ draft, onChange, onClose, onSent }: {
             onChange={(e: React.ChangeEvent<HTMLTextAreaElement>) => { setText(e.target.value); touch(); }}
             sx={fieldSx} />
           {draft.lnglat && (
-            <Box sx={{ color: FB.gray, fontSize: 12, mt: 0.5 }}>The pin keeps this spot and zoom.</Box>
+            <Box sx={{ color: FB.gray, fontSize: 13, mt: 0.5 }}>The pin keeps this spot and zoom.</Box>
           )}
         </>
       )}
@@ -1075,7 +1075,7 @@ function ShowRing({ show }: { show: ShowTarget }) {
         position: "fixed", left: Math.max(4, Math.min(rect.left, window.innerWidth - 240)),
         top: rect.top > 36 ? rect.top - 34 : rect.top + rect.height + 8,
         bgcolor: FB.ink, color: "#fff", border: "2px solid #fff", borderRadius: "8px", px: 1, py: 0.25,
-        fontSize: 12, fontWeight: 700, whiteSpace: "nowrap", fontFamily: "Figtree, sans-serif",
+        fontSize: 13, fontWeight: 700, whiteSpace: "nowrap", fontFamily: "Figtree, sans-serif",
       }}>{show.label}</Box>
     </Box>,
     document.body,
