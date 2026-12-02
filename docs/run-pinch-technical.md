@@ -230,7 +230,7 @@ It is still in testing on NEMAC's computer and not yet online.
 
 **What the tool does now**
 
-- The tab is now called "Pinch points & alternate routing".
+- The tab is now called "Bottlenecks & Alternate Routing".
 - Click a road, then "Get alternate and truck-safe routes" in its popup.
   Hovering a route on the map lights its row in the popup, and hovering a row
   lights the route on the map.

@@ -72,7 +72,7 @@ const PILL_MS = 15000;
 // stays "detour", so old links still open it.
 const NAV_TABS: { value: TabId; label: string }[] = [
   { value: "isolation", label: "Functional isolation" },
-  { value: "pinch", label: "Pinch points & alternate routing" },
+  { value: "pinch", label: "Bottlenecks & Alternate Routing" },
   // Hidden for now at the user's request (2026-12-01). Put the line back
   // to bring the tab back; a link to tab=detour opens the default tab.
   // { value: "detour", label: "Access to services" },
@@ -1146,7 +1146,7 @@ export default function App() {
       )}
         <Typography variant="caption" color="text.secondary" sx={{ display: "block", mb: 1 }}>
           {tab === "isolation"
-            ? `Each rank, with the share of the places within a ${cut}-minute drive that someone on those roads can no longer get to:`
+            ? `Each rank and the share of places within a ${cut}-minute drive that can no longer be reached from roads at that rank:`
             : "Each color is a rank, from 1 (lowest) to 10 (highest)."}
         </Typography>
         {unranked && hazard && (
@@ -1237,9 +1237,9 @@ export default function App() {
               }} />
               <Typography variant="caption" sx={{ lineHeight: 1.45 }}>
                 <b>{hazardWords.area.charAt(0).toUpperCase() + hazardWords.area.slice(1)}.</b>{" "}
-                Every road inside it is closed and drawn in dark red, like the roads it cuts off
-                completely. The shaded part of the map is more than{" "}
-                {hazard?.bufferMiles ?? 30} miles from it and was not looked at.
+                All roads inside it are closed and shown in dark red, the same as the roads it cuts
+                off completely. The shaded part of the map lies more than{" "}
+                {hazard?.bufferMiles ?? 30} miles away and wasn't included in the analysis.
               </Typography>
             </Stack>
           </Box>
@@ -1442,9 +1442,9 @@ export default function App() {
                 is read through it. */}
             {tab === "isolation" ? (
               <Typography variant="body2" sx={{ mt: 0.5, lineHeight: 1.5 }}>
-                For someone on a road near the hazard: of the homes, shops, schools and other
-                buildings they could drive to within {cut} minutes,{" "}
-                <b>the share they can no longer get to</b> once the hazard closes the roads it covers.
+                For roads near the hazard: <b>the share</b> of homes, shops, schools and other
+                buildings within a {cut}-minute drive <b>that can no longer be reached</b> once the
+                hazard closes the roads it covers.
               </Typography>
             ) : (
               <Typography variant="caption" color="text.secondary" sx={{ display: "block", mt: 0.5 }}>
@@ -1896,7 +1896,7 @@ export default function App() {
             </Typography>
             <Typography variant="body2" color="text.secondary" sx={{ mb: 1.5 }}>
               Access to services has been worked out for three counties so far.
-              Pinch points & alternate routing covers the whole state, so that tab has data everywhere.
+              Bottlenecks & Alternate Routing covers the whole state, so that tab has data everywhere.
             </Typography>
             <Stack direction="row" spacing={1} flexWrap="wrap" useFlexGap>
               {COUNTIES.map((c) => (

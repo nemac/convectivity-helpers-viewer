@@ -1,4 +1,4 @@
-# Pinch points & alternate routing: things to improve
+# Bottlenecks & Alternate Routing: things to improve
 
 A new tool is in testing: click a road to see up to three alternate routes if it
 is closed, with directions, the extra time and distance, and whether a semi
@@ -8,7 +8,7 @@ knowing about the map.
 
 ## What the tool does now
 
-- The tab is now called "Pinch points & alternate routing".
+- The tab is now called "Bottlenecks & Alternate Routing".
 - Click a road, then "Get alternate and truck-safe routes" in its popup.
   Hovering a route on the map lights its row in the popup, and hovering a row
   lights the route on the map.

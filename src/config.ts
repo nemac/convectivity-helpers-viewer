@@ -231,7 +231,7 @@ const HAZARD_LIST: Omit<Hazard, keyof HazardRun>[] = [
     about: ["This is flooding along the Pigeon River through Canton."] },
   { id: "df_cruso_276_big", label: "Debris flow onto US 276 in Cruso", kind: "debris flow",
     about: ["This is a debris flow onto US 276 at Cruso, south of Canton."] },
-  { id: "df_i40_gorge_poly", label: "Landslide on I-40 in the Pigeon River gorge", kind: "landslide",
+  { id: "df_i40_gorge_poly", label: "Landslide on I-40 in the Pigeon River Gorge", kind: "landslide",
     about: [
       "This is a landslide closing I-40 in the Pigeon River gorge.",
       // A quiet map here is not a sign that the closure is minor. The gorge is
@@ -388,7 +388,7 @@ export const METHODOLOGY: Record<TabId, { file: string; label: string }[]> = {
 // the methodology notes. A tab with none shows no card.
 export const IMPROVE_NOTES: Record<TabId, { file: string; label: string }[]> = {
   isolation: [{ file: "notes-functional-isolation.md", label: "Functional isolation: things to improve" }],
-  pinch: [{ file: "notes-pinch.md", label: "Pinch points & alternate routing: things to improve" }],
+  pinch: [{ file: "notes-pinch.md", label: "Bottlenecks & Alternate Routing: things to improve" }],
   detour: [],
 };
 

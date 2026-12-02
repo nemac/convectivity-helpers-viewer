@@ -8,7 +8,7 @@ import {
   clearLocalFeedback, deleteLocalFeedback, feedbackCode, feedbackEnabled, feedbackEnd, forgetMine, inboxSource,
   listFeedback, loadMine, loadName, hashParams, MINE_KEY, saveMine, saveName, setFeedbackCode, setFeedbackStatus,
   takeFeedbackLink,
-} from "./feedbackApi";
+ BY_HAND } from "./feedbackApi";
 import type { Report } from "./report";
 
 export type FeedbackView = "map" | "inbox" | "review";
@@ -301,6 +301,19 @@ export async function markItem(id: string, status: FeedbackStatus): Promise<void
     if (got) setItems({ items: items.items.map((x) => (x.id === id ? { ...x, ...got } : x)) });
   } catch (e) {
     setItems({ items: before, error: e instanceof Error ? e.message : String(e), ...(refused(e) ? { blocked: true } : {}) });
+  }
+}
+
+// An accepted word change the server could not put into the code, marked
+// once it was changed by hand (a note, so the server needs nothing new).
+export async function markByHand(id: string): Promise<void> {
+  const item = items.items.find((x) => x.id === id);
+  if (!item) return;
+  try {
+    const got = await setFeedbackStatus(item, item.status, BY_HAND);
+    setItems({ items: items.items.map((x) => (x.id === id ? { ...x, note: BY_HAND, ...got } : x)) });
+  } catch (e) {
+    setItems({ error: e instanceof Error ? e.message : String(e), ...(refused(e) ? { blocked: true } : {}) });
   }
 }
 

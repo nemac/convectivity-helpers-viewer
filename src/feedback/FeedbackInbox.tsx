@@ -22,12 +22,12 @@ import { createPortal } from "react-dom";
 import maplibregl from "maplibre-gl";
 import { Box } from "@mui/material";
 import DeleteOutlineIcon from "@mui/icons-material/DeleteOutline";
-import { FeedbackItem, FeedbackSource, FeedbackStatus, fetchScreenshot, hashParams, setInboxSource, useInboxSource } from "./feedbackApi";
+import { BY_HAND, FeedbackItem, FeedbackSource, FeedbackStatus, fetchScreenshot, needsHand, hashParams, setInboxSource, useInboxSource } from "./feedbackApi";
 import { useFeedbackMap } from "./mapHandle";
 import { asContext, contextSummary } from "./report";
 import { rebuildItem, showItem } from "./show";
 import {
-  clearLocalItems, deleteItem, markItem, previousView, reloadItems, selectItem, setView, useFeedback, useFeedbackItems,
+  clearLocalItems, deleteItem, markByHand, markItem, previousView, reloadItems, selectItem, setView, useFeedback, useFeedbackItems,
   useFeedbackView,
 } from "./store";
 import { focusLater } from "../focus";
@@ -85,7 +85,7 @@ export function FeedbackInboxPill() {
   );
 }
 
-type StatusFilter = "open" | "done" | "all";
+type StatusFilter = "open" | "done" | "hand" | "all";
 type KindFilter = "all" | "words" | "comment";
 
 export function FeedbackInbox({ width = 340 }: { width?: number }) {
@@ -98,6 +98,12 @@ function InboxPanel({ width }: { width: number }) {
   const { items, loading, error, loaded } = useFeedbackItems();
   const { show, selected } = useFeedback();
   const [status, setStatus] = useState<StatusFilter>("open");
+  // Items Accept, Don't accept or Done was pressed on stay in the list until
+  // a filter changes, so what Accept did (or why it could not change the
+  // code) is seen rather than the item vanishing from "Open".
+  const [kept, setKept] = useState<Set<string>>(() => new Set());
+  useEffect(() => { setKept(new Set()); }, [status]);
+  const keep = (id: string) => setKept((k) => new Set(k).add(id));
   const [kind, setKind] = useState<KindFilter>("all");
   const [tester, setTester] = useState("all");
   const [big, setBig] = useState<string | null>(null);
@@ -142,7 +148,7 @@ function InboxPanel({ width }: { width: number }) {
     const item = items.find((x) => x.id === selected.id);
     setNotHere(!item);
     if (!item) return;
-    const hidden = (status !== "all" && (status === "done") !== (item.status !== "open"))
+    const hidden = !inStatus(item, status)
       || (kind !== "all" && item.kind !== kind) || (tester !== "all" && (item.name || "No name") !== tester);
     if (hidden) { setStatus("all"); setKind("all"); setTester("all"); }
     // two frames: one for the list to draw the item the filters showed
@@ -160,6 +166,7 @@ function InboxPanel({ width }: { width: number }) {
     open: items.filter((x) => x.status === "open").length,
     // done, accepted and declined: dealt with
     done: items.filter((x) => x.status !== "open").length,
+    hand: items.filter(needsHand).length,
   };
   const bigItem = big ? items.find((x) => x.id === big) ?? null : null;
   // What a delete or a clear did, read out by screen readers: the item it was
@@ -168,7 +175,7 @@ function InboxPanel({ width }: { width: number }) {
   useEffect(() => { setSaid(""); }, [source]);
   const local = source === "local";
   const shown = items.filter((x) =>
-    (status === "all" || (status === "done") === (x.status !== "open"))
+    (inStatus(x, status) || kept.has(x.id))
     && (kind === "all" || x.kind === kind)
     && (tester === "all" || (x.name || "No name") === tester));
 
@@ -196,6 +203,11 @@ function InboxPanel({ width }: { width: number }) {
         <Box role="group" aria-label="Filters" sx={{ display: "flex", flexWrap: "wrap", gap: 0.6 }}>
           <Filter on={status === "open"} onClick={() => setStatus(status === "open" ? "all" : "open")}>Open {counts.open}</Filter>
           <Filter on={status === "done"} onClick={() => setStatus(status === "done" ? "all" : "done")}>Done {counts.done}</Filter>
+          {counts.hand > 0 && (
+            <Filter on={status === "hand"} warn onClick={() => setStatus(status === "hand" ? "all" : "hand")}>
+              Accepted, not in the code {counts.hand}
+            </Filter>
+          )}
           <Filter on={kind === "words"} onClick={() => setKind(kind === "words" ? "all" : "words")}>Words</Filter>
           <Filter on={kind === "comment"} onClick={() => setKind(kind === "comment" ? "all" : "comment")}>Comments</Filter>
           <Box component="select" aria-label="Tester" value={tester}
@@ -235,7 +247,7 @@ function InboxPanel({ width }: { width: number }) {
           <Box sx={{ color: FB.gray, p: 1 }}>{items.length ? "Nothing matches these filters." : "No feedback yet."}</Box>
         )}
         {shown.map((x) => (
-          <InboxItem key={x.id} item={x} n={nums.get(x.id) ?? 0}
+          <InboxItem key={x.id} item={x} n={nums.get(x.id) ?? 0} onAct={() => keep(x.id)}
             picked={show?.n === nums.get(x.id) || selected?.id === x.id} onBig={setBig}
             canDelete={local && x.source === "local"}
             onDeleted={(n) => { setSaid(`Item ${n} deleted.`); focusLater(() => document.getElementById(LIST_ID)); }} />
@@ -274,20 +286,29 @@ function SourcePicker() {
   );
 }
 
-function Filter({ on, onClick, children }: { on: boolean; onClick: () => void; children: React.ReactNode }) {
+function inStatus(x: FeedbackItem, status: StatusFilter): boolean {
+  if (status === "all") return true;
+  if (status === "hand") return needsHand(x);
+  return (status === "done") === (x.status !== "open");
+}
+
+// `warn`: drawn in the pale yellow of the app's notes, so it is not missed
+function Filter({ on, warn, onClick, children }: {
+  on: boolean; warn?: boolean; onClick: () => void; children: React.ReactNode;
+}) {
   return (
     <Box component="button" type="button" aria-pressed={on} onClick={onClick} sx={{
-      border: `1px solid ${on ? "#003865" : FB.line}`, borderRadius: 999, px: 1, py: "1px", fontSize: 13.5,
-      fontWeight: 700, fontFamily: "inherit", cursor: "pointer",
-      bgcolor: on ? "#003865" : "#fff", color: on ? "#fff" : FB.ink,
+      border: `1px solid ${on ? "#003865" : warn ? FB.noteInk : FB.line}`, borderRadius: 999, px: 1, py: "1px",
+      fontSize: 13.5, fontWeight: 700, fontFamily: "inherit", cursor: "pointer",
+      bgcolor: on ? "#003865" : warn ? FB.noteBg : "#fff", color: on ? "#fff" : warn ? FB.noteInk : FB.ink,
       "&:focus-visible": { outline: "2px solid #003DA5", outlineOffset: 2 },
     }}>{children}</Box>
   );
 }
 
-function InboxItem({ item, n, picked, onBig, canDelete, onDeleted }: {
+function InboxItem({ item, n, picked, onBig, canDelete, onDeleted, onAct }: {
   item: FeedbackItem; n: number; picked: boolean; onBig: (id: string) => void;
-  canDelete: boolean; onDeleted: (n: number) => void;
+  canDelete: boolean; onDeleted: (n: number) => void; onAct: () => void;
 }) {
   const done = item.status !== "open";
   const words = item.kind === "words";
@@ -321,13 +342,13 @@ function InboxItem({ item, n, picked, onBig, canDelete, onDeleted }: {
           {!words && (
             <Box component="label" sx={{ display: "inline-flex", alignItems: "center", gap: 0.4, cursor: "pointer",
               color: done ? FB.done : FB.gray, fontWeight: done ? 800 : 500 }}>
-              <input type="checkbox" checked={done} onChange={(e) => markItem(item.id, e.target.checked ? "done" : "open")} />
+              <input type="checkbox" checked={done} onChange={(e) => { onAct(); markItem(item.id, e.target.checked ? "done" : "open"); }} />
               Done
             </Box>
           )}
           {canDelete && <DeleteOne id={item.id} n={n} onDeleted={onDeleted} />}
         </Box>
-        {words && <Decision item={item} n={n} />}
+        {words && <Decision item={item} n={n} onAct={onAct} />}
       </Box>
       <Thumb item={item} onOpen={() => onBig(item.id)} />
     </Box>
@@ -339,10 +360,11 @@ function InboxItem({ item, n, picked, onBig, canDelete, onDeleted }: {
 // item then says which file and line; otherwise it says why, and the change
 // is left for a hand edit. Undo opens it again, taking accepted words back
 // out of the code.
-function Decision({ item, n }: { item: FeedbackItem; n: number }) {
+function Decision({ item, n, onAct }: { item: FeedbackItem; n: number; onAct: () => void }) {
   const [busy, setBusy] = useState(false);
   const go = async (status: FeedbackStatus) => {
     if (busy) return;
+    onAct();
     setBusy(true);
     try { await markItem(item.id, status); } finally { setBusy(false); }
   };
@@ -379,9 +401,18 @@ function Decision({ item, n }: { item: FeedbackItem; n: number }) {
           <Box component="span" sx={{ color: FB.done, fontWeight: 700 }}>
             Changed in the code: {item.applied.file}, line {item.applied.line}.
           </Box>
+        ) : accepted && item.note === BY_HAND ? (
+          <Box component="span" sx={{ color: FB.done, fontWeight: 700 }}>{BY_HAND}</Box>
         ) : item.apply_note ? (
           <NoteBox sx={{ fontSize: 13.5, py: 0.5 }}>
-            {accepted ? "Not changed in the code. " : ""}{item.apply_note}
+            {accepted ? "Not changed in the code yet. Ask Claude to make this change. " : ""}{item.apply_note}
+            {accepted && (
+              <Box sx={{ mt: 0.5 }}>
+                <Btn onClick={() => { onAct(); markByHand(item.id); }} sx={{ fontSize: 13, py: 0, px: 1 }}>
+                  It's changed now
+                </Btn>
+              </Box>
+            )}
           </NoteBox>
         ) : null}
       </Box>

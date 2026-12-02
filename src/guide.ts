@@ -162,28 +162,30 @@ function panelSteps(tab: TabId, hazard?: Hazard): GuideStep[] {
   const steps: GuideStep[] = [];
   if (tab === "isolation") {
     steps.push({ place: "panel", target: "shows", title: "What the map shows", lines: [
-      "The panel on the left holds the controls. This box at the top names what the colors "
-        + "on the map measure right now, and says what it means in a sentence or two.",
+      "The controls are in the left-hand panel. At the top, this box tells you what the map's "
+        + "colors are showing and explains it in a sentence or two.",
       "It changes when you move the slider under \"Choose a drive time\" below it.",
     ] });
     steps.push({ place: "panel", target: "county", title: "Pick a county", lines: [
-      "\"Choose a county\" switches between Haywood, Mecklenburg and New Hanover counties. "
-        + "Each one has its own hazards.",
+      "Use \"Choose a county\" to switch between Haywood, Mecklenburg and New Hanover counties, "
+        + "each with its own hazards.",
     ] });
-    const others = hazard ? hazardsIn(hazard.county).map((h) => lowerFirst(h.label)) : [];
+    // "a debris flow", "a landslide", but "flooding"
+    const others = hazard ? hazardsIn(hazard.county).map((h) => lowerFirst(h.label))
+      .map((l) => (/^(debris flow|landslide)/.test(l) ? `a ${l}` : l)) : [];
     steps.push({ place: "panel", target: "hazard", title: "Pick a hazard", lines: [
-      "\"Choose a hazard\" lists the floods, landslides and debris flows looked at in this county"
-        + (ONDEMAND_LIVE ? ", and any hazards you have drawn. " : ". ")
-        + "Pick one and the map moves to it. Go ahead and try it. This guide will wait.",
+      "\"Choose a hazard\" lists the floods, landslides and debris flows studied in this county"
+        + (ONDEMAND_LIVE ? ", along with any hazards you've drawn. " : ". ")
+        + "Pick one and the map will jump to it. Go ahead and try it; this guide will wait.",
       ...(hazard && others.length > 1
-        ? [`In ${countyName(hazard)} County they are ${others.slice(0, -1).join(", ")} and ${others[others.length - 1]}.`]
+        ? [`In ${countyName(hazard)} County, there is ${others.slice(0, -1).join(", ")}, and ${others[others.length - 1]}.`]
         : []),
     ] });
     steps.push({ place: "panel", target: "score", title: "Choose a drive time", lines: [
       "This slider sets the drive time: 5, 10, 15 or 30 minutes.",
-      "5 minutes shows what is out of reach close to home. 30 minutes shows what is out of "
-        + "reach across the wider area. A road near the hazard can lose little close by and a "
-        + "lot farther out, or the reverse, so it is worth trying each.",
+      "A 5-minute drive shows what's out of reach close to home, while 30 minutes shows the "
+        + "wider area. A road near the hazard might lose little nearby but a lot farther out, or "
+        + "the reverse, so it's worth trying each setting.",
     ] });
   } else if (tab === "detour") {
     steps.push({ place: "panel", target: "shows", title: "What the map shows", lines: [
@@ -226,10 +228,10 @@ function panelSteps(tab: TabId, hazard?: Hazard): GuideStep[] {
     ...(tab === "isolation"
       ? ["Dark red sits at the top of the key above 10, for roads cut off completely or closed. "
           + "It is not a rank, so it always stays on the map.",
-         "Under the key, \"Buildings, from Overture Maps\" has a checkbox for each kind. \"Cut off\" "
-          + `and "${upperFirst(HAZARD_WORDS[hazard?.kind ?? "flood"].inside)}" show the buildings this `
-          + "hazard cuts off and the ones inside it, and start on. \"All buildings\" shows every "
-          + "building on Overture's map, for a sense of who lives and works along a road, and starts off."]
+         "Under the key, \"Buildings, from Overture Maps\" has a checkbox for each type. \"Cut off\" "
+          + `and "${upperFirst(HAZARD_WORDS[hazard?.kind ?? "flood"].inside)}" are on by default and show `
+          + "the buildings this hazard isolates or covers. \"All buildings\" is off by default; turn it "
+          + "on to see every building on Overture's map and get a sense of who lives and works along a road."]
       : ["Check \"All buildings\" under the color key to show every building from Overture's map, "
           + "for a sense of who lives and works along a road."]),
   ] });
@@ -254,13 +256,12 @@ function panelSteps(tab: TabId, hazard?: Hazard): GuideStep[] {
     ] });
   }
   steps.push({ place: "panel", target: "methodology", title: "Want the details?", lines: [
-    "The link under \"Methodology\" opens a write-up of how these numbers were worked out. "
-      + "It is written for readers who want the technical details.",
+    "The \"Methodology\" link opens a technical write-up explaining how these numbers were calculated.",
   ] });
   steps.push({ place: "panel", title: "Now try it yourself", lines: [
     "Move your mouse over any road to see its numbers. Click a road to keep them on the screen.",
     "The map starts on a dark gray background. The \"Basemap\" button with the globe, at the "
-      + "top left of the map, picks another one. \"Aerial photos\", for example, shows the ground from above.",
+      + "top left of the map, picks another basemap. \"Aerial photos\", for example, shows the ground from above.",
     ...(tab === "isolation"
       ? [
           "Move your mouse over the hatched area to see what the hazard is and what it cuts off. "
@@ -274,8 +275,7 @@ function panelSteps(tab: TabId, hazard?: Hazard): GuideStep[] {
         ? ["The button with four arrows on the map zooms out to show the whole county."]
         : ["Zoom out to see how the pinch points line up across the state. The button with "
             + "four arrows on the map shows the whole state."]),
-    "The tabs at the top of the page switch between Functional isolation, Pinch points & alternate routing and "
-      + "Access to services.",
+    "The tabs at the top of the page switch between Functional isolation and Bottlenecks & Alternate Routing.",
     "To see this guide again later, click \"Start the guide\" at the bottom of the map. After "
       + "15 seconds it shrinks to the question mark at the bottom left.",
   ] });
@@ -288,7 +288,7 @@ function panelSteps(tab: TabId, hazard?: Hazard): GuideStep[] {
 function isolationSteps(hazard: Hazard | undefined, props: Record<string, any> | null,
                         classField: string, name: string, startHere: string): GuideStep[] {
   const w = HAZARD_WORDS[hazard?.kind ?? "flood"];
-  const what = hazard ? `the ${lowerFirst(hazard.label)}` : w.event;
+  const what = hazard ? lowerFirst(hazard.label) : w.event;
   const cls = props ? Number(props[classField]) : NaN;
   const minutes = Number(/loss_(\d+)m/.exec(classField)?.[1] ?? 15);
   const loss = props ? Number(props[`loss_${minutes}m`]) : NaN;
@@ -305,9 +305,9 @@ function isolationSteps(hazard: Hazard | undefined, props: Record<string, any> |
   }
   if (hazard) {
     hazardLines.push(hazard.isolatedRoads > 0
-      ? `${upperFirst(w.event)} cuts off ${plural(hazard.isolatedRoads, "road", "roads")} completely, with `
+      ? `${upperFirst(w.event)} completely isolates ${plural(hazard.isolatedRoads, "road", "roads")} and the `
         + `${plural(hazard.isolatedBuildings, "building", "buildings")} `
-        + `${hazard.isolatedRoads === 1 ? "on it" : "on them"}. No road leads out from there at all.`
+        + `${hazard.isolatedRoads === 1 ? "along it" : "along them"}, leaving no way out by road.`
       : `${upperFirst(w.event)} does not cut any road off completely. Every road outside it still `
         + "has some way out.");
     if (hazard.hazardBuildings > 0 || hazard.isolatedBuildings > 0) {
@@ -323,13 +323,13 @@ function isolationSteps(hazard: Hazard | undefined, props: Record<string, any> |
         + (props && (props.is_blocked === true || props.is_blocked === 1)
           ? `${w.inside} and closed.` : "cut off completely.")
       : isFinite(cls) && cls >= 1 && cls <= 10
-        ? `This road is drawn ${drawnAs(cls)}. It ranks ${cls} out of 10`
-          + (isFinite(loss) ? `: from here, ${sharePct(loss)} of the places within a ${minutes}-`
-            + "minute drive are out of reach." : ", and 10 is the biggest loss.")
+        ? `This road, shown in ${drawnAs(cls).replace(" and ", " ")}, ranks ${cls} out of 10`
+          + (isFinite(loss) ? `: ${sharePct(loss)} of the places within a ${minutes}-minute drive `
+            + "can no longer be reached from it." : ", and 10 is the biggest loss.")
         : "Every road is ranked from 1 to 10, and 10 is the biggest loss.",
-    "Thick orange roads have lost the most of the places within a short drive. Thin blue "
-      + "roads have lost little or nothing. The color key beside the map gives the share "
-      + "each rank stands for.",
+    "Thick orange roads have lost access to the most places within a short drive, while thin "
+      + "blue roads have lost little or none. The color key beside the map shows the share each "
+      + "rank represents.",
     `Dark red, the thickest line of all, marks the roads ${w.inside}, which are closed, and `
       + `any road beyond it are cut off completely. With ${w.closed} closed, no road leads out from `
       + "it at any drive time.",
@@ -349,10 +349,10 @@ function isolationSteps(hazard: Hazard | undefined, props: Record<string, any> |
     if (!isFinite(before) || !isFinite(lost) || before <= 0) continue;
     if (c === minutes) {
       numbers.push(lost > 0
-        ? `For someone on ${name}, ${aboutShare(lost / before)} of the homes, shops, schools `
-          + `and other buildings they could drive to within ${c} minutes are now out of reach: `
-          + `${plural(before, "building", "buildings")} before ${w.event}, ${humanNumber(before - lost)} `
-          + `with ${w.closed} closed.`
+        ? `From ${name}, ${aboutShare(lost / before)} of the homes, shops, schools and other `
+          + `buildings within a ${c}-minute drive are now out of reach: ${humanNumber(before)} could `
+          + `be reached before ${w.event}, and ${humanNumber(before - lost)} can be reached with `
+          + `${w.closed} closed.`
         : `Someone on ${name} can reach ${plural(before, "building", "buildings")} within ${c} `
           + `minutes, and ${w.event} does not change that.`);
     } else {
@@ -366,18 +366,16 @@ function isolationSteps(hazard: Hazard | undefined, props: Record<string, any> |
     numbers.push("Click a road once this guide is closed to see how many buildings it could "
       + "reach before and after.");
   }
-  numbers.push("A building means any building: homes, businesses, schools and every other "
-    + "kind, each counted once. Click this road once this guide is closed to see all of its numbers.");
+  numbers.push("\"Buildings\" includes every type, from homes and businesses to schools and "
+    + "everything else, each counted once. Close this guide and click the road to see all of its numbers.");
 
   return [
     { place: "road", title: "What this map can help with", lines: [
-      `This map shows what ${what} does to the roads around it. For someone on a road `
-        + "nearby, it shows the share of the homes, shops, schools and other buildings they "
-        + "could drive to within a few minutes that they can no longer get to once the roads "
-        + "it covers are closed.",
-      "It can help you find the places that lose touch with everything around them, and the "
-        + "ones cut off completely, so you can see where help would be needed and which roads "
-        + "matter most to keep open.",
+      `This map shows how ${what} cuts off access from nearby roads. For each road, it shows `
+        + "the share of homes, shops, schools and other buildings within a few minutes' drive "
+        + `that can no longer be reached once ${w.closed} close.`,
+      "It shows which places lose access to their surroundings and which are cut off entirely, "
+        + "so you can see where help is most needed and which roads are most important to keep open.",
       startHere,
     ] },
     { place: "road", title: upperFirst(w.area), lines: hazardLines, showsHazard: true },

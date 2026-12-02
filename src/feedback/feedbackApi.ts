@@ -500,6 +500,13 @@ export function fetchScreenshot(item: Pick<FeedbackItem, "id" | "source">): Prom
   return p;
 }
 
+// The note an accepted word change gets once its words were put into the
+// code by hand, after the server could not do it.
+export const BY_HAND = "Changed in the code by hand.";
+// An accepted word change whose words are not in the code yet.
+export const needsHand = (x: FeedbackItem) => x.kind === "words" && x.status === "accepted" && !x.applied
+  && x.note !== BY_HAND;
+
 // The item as the server now has it, or null if its answer could not be
 // read. Accepting a word change also puts the new words into the code when
 // the server can find them (see decide() in local_server.py).
@@ -513,7 +520,8 @@ export async function setFeedbackStatus(item: Pick<FeedbackItem, "id" | "source"
     if (!d || d.id !== item.id) return null;
     return { status: STATUSES.includes(d.status) ? d.status : status, done_at: d.done_at ?? null,
       applied: d.applied && typeof d.applied.file === "string" ? { file: d.applied.file, line: Number(d.applied.line) || 0 } : null,
-      apply_note: typeof d.apply_note === "string" ? d.apply_note : null };
+      apply_note: typeof d.apply_note === "string" ? d.apply_note : null,
+      note: typeof d.note === "string" ? d.note : undefined };
   } catch { return null; }
 }
 

@@ -10,7 +10,7 @@ See it live at https://road-network-connectivity.nemac.org.
 - **Detours**: for Haywood, Mecklenburg and New Hanover counties, what happens
   when one road is cut and traffic has to find another way to reach fire
   stations, medical facilities, schools, and grocery or convenience stores.
-- **Pinch points**: for the whole state, how much depends on each road and how
+- **Bottlenecks & Alternate Routing**: for the whole state, how much depends on each road and how
   far traffic must go if it is cut.
 
 Hover over a road to see its numbers. Click it to keep the popup open. The
