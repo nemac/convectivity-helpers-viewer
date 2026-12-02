@@ -1450,7 +1450,9 @@ export default function App() {
                 hazard closes the roads it covers.
               </Typography>
             ) : (
-              <Typography variant="caption" color="text.secondary" sx={{ display: "block", mt: 0.5 }}>
+              // the same size as the functional isolation text (the user
+              // found the smaller gray caption here did not match)
+              <Typography variant="body2" sx={{ mt: 0.5, lineHeight: 1.5 }}>
                 {score.help}
               </Typography>
             )}
