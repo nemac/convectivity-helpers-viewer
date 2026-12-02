@@ -180,7 +180,7 @@ function panelSteps(tab: TabId, hazard?: Hazard): GuideStep[] {
         : []),
     ] });
     steps.push({ place: "panel", target: "score", title: "Choose a drive time", lines: [
-      "This slider sets how long a drive counts: 5, 10, 15 or 30 minutes.",
+      "This slider sets the drive time: 5, 10, 15 or 30 minutes.",
       "5 minutes shows what is out of reach close to home. 30 minutes shows what is out of "
         + "reach across the wider area. A road near the hazard can lose little close by and a "
         + "lot farther out, or the reverse, so it is worth trying each.",
@@ -224,7 +224,7 @@ function panelSteps(tab: TabId, hazard?: Hazard): GuideStep[] {
     "Slide the handle beside it up to hide the lower ranks. Only the most important "
       + "roads stay on the map.",
     ...(tab === "isolation"
-      ? ["Dark red, for roads cut off completely or closed, sits at the top of the key above 10. "
+      ? ["Dark red sits at the top of the key above 10, for roads cut off completely or closed. "
           + "It is not a rank, so it always stays on the map.",
          "Under the key, \"Buildings, from Overture Maps\" has a checkbox for each kind. \"Cut off\" "
           + `and "${upperFirst(HAZARD_WORDS[hazard?.kind ?? "flood"].inside)}" show the buildings this `
@@ -331,7 +331,7 @@ function isolationSteps(hazard: Hazard | undefined, props: Record<string, any> |
       + "roads have lost little or nothing. The color key beside the map gives the share "
       + "each rank stands for.",
     `Dark red, the thickest line of all, marks the roads ${w.inside}, which are closed, and `
-      + `any road beyond it cut off completely: with ${w.closed} closed, no road leads out from `
+      + `any road beyond it are cut off completely. With ${w.closed} closed, no road leads out from `
       + "it at any drive time.",
   ];
   if (hazard && hazard.isolatedRoads === 0) {

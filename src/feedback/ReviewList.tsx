@@ -2,7 +2,7 @@
 // page, styled like the UX review page. Words first, each "old" becomes
 // "new" with the tester's name; then comments, grouped by where they were
 // left. Green Done badges mark what is fixed (set with the Done boxes in the
-// inbox). Methodology items name their note, since those are fixed in the
+// inbox), and word changes say Accepted or Not accepted. Methodology items name their note, since those are fixed in the
 // analysis repo's docs and copied back.
 //
 // Reports on a drawn hazard or a set of alternate routes ("Something look
@@ -15,13 +15,12 @@ import { useEffect, useMemo, useRef } from "react";
 import { createPortal } from "react-dom";
 import { Box } from "@mui/material";
 import { FeedbackItem } from "./feedbackApi";
-import { changeSpan } from "./diff";
 import { numbered } from "./FeedbackInbox";
 import { ReportContext, asContext, contextSummary } from "./report";
 import { rebuildItem, showItem } from "./show";
 import { reloadItems, setView, useFeedbackItems } from "./store";
 import { UI_ATTR } from "./target";
-import { FB, NoteBox, Z, shortDate, useFocusTrap } from "./ui";
+import { FB, NoteBox, ChangeText, Z, shortDate, useFocusTrap } from "./ui";
 
 const UI = { [UI_ATTR]: "" };
 
@@ -64,7 +63,7 @@ export default function ReviewList() {
     return Array.from(g.entries()).sort((a, b) => a[0].localeCompare(b[0]));
   }, [comments]);
   const testers = new Set(items.map((x) => x.tester_id || x.name)).size;
-  const done = items.filter((x) => x.status === "done").length;
+  const done = items.filter((x) => x.status !== "open").length;
   const dates = items.map((x) => x.created_at).filter(Boolean).sort();
   const range = dates.length
     ? (shortDate(dates[0]) === shortDate(dates[dates.length - 1]) ? shortDate(dates[0])
@@ -92,7 +91,7 @@ export default function ReviewList() {
           </Box>
           <Box component="p" sx={{ m: 0, color: FB.gray, fontSize: 15 }}>
             {loaded
-              ? `${items.length} ${items.length === 1 ? "item" : "items"} from ${testers} ${testers === 1 ? "tester" : "testers"}, ${done} done. Green Done marks what is fixed.`
+              ? `${items.length} ${items.length === 1 ? "item" : "items"} from ${testers} ${testers === 1 ? "tester" : "testers"}, ${done} dealt with. Green Done marks what is fixed.`
               : "Loading the feedback..."}
           </Box>
           {error && <NoteBox sx={{ mt: 1.5 }}>{error}</NoteBox>}
@@ -100,17 +99,16 @@ export default function ReviewList() {
           <Heading>Words</Heading>
           {words.length ? (
             <List>
-              {words.map((x) => {
-                const s = changeSpan(x.original ?? "", x.suggested ?? "");
-                return (
-                  <li key={x.id}>
-                    "{s.old}" becomes "{s.new}". <From x={x} />
-                    {x.why && <Box component="span" sx={{ color: FB.gray, fontSize: 15 }}> Why: {x.why}</Box>}
-                    {x.target?.doc && <Note doc={x.target.doc} />}
-                    {x.status === "done" && <Done />} <ShowLink onClick={() => show(x)} />
-                  </li>
-                );
-              })}
+              {words.map((x) => (
+                <li key={x.id}>
+                  <ChangeText a={x.original ?? ""} b={x.suggested ?? ""} /> <From x={x} />
+                  {x.why && <Box component="span" sx={{ color: FB.gray, fontSize: 15 }}> Why: {x.why}</Box>}
+                  {x.target?.doc && <Note doc={x.target.doc} />}
+                  {x.status === "accepted" && <Done label="Accepted" />}
+                  {x.status === "declined" && <Done label="Not accepted" gray />}
+                  {x.status === "done" && <Done />} <ShowLink onClick={() => show(x)} />
+                </li>
+              ))}
             </List>
           ) : <Empty />}
 
@@ -173,12 +171,12 @@ function Note({ doc }: { doc: string }) {
     </Box>
   );
 }
-function Done() {
+function Done({ label = "Done", gray = false }: { label?: string; gray?: boolean }) {
   return (
     <Box component="span" sx={{
-      display: "inline-block", bgcolor: FB.greenBg, color: FB.done, fontSize: 13, fontWeight: 800,
-      borderRadius: 999, px: 1, ml: 0.75, lineHeight: "20px",
-    }}>Done</Box>
+      display: "inline-block", bgcolor: gray ? "#eceff3" : FB.greenBg, color: gray ? FB.gray : FB.done, fontSize: 13,
+      fontWeight: 800, borderRadius: 999, px: 1, ml: 0.75, lineHeight: "20px",
+    }}>{label}</Box>
   );
 }
 function ShowLink({ onClick }: { onClick: () => void }) {

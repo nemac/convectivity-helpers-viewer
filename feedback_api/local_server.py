@@ -11,7 +11,8 @@ A small HTTP server on http://127.0.0.1:8788 (this Mac only) that:
         GET   /feedback?source=local|aws&limit=&after=&bucket=   one page of items
         GET   /feedback/<id>?source=...&bucket=                  one item
         GET   /feedback/<id>.jpg?source=...&bucket=              its screenshot
-        PATCH /feedback/<id>?source=...&bucket=  {status, note?} mark it done or open
+        PATCH /feedback/<id>?source=...&bucket=  {status, note?} mark it done or open,
+                                                 or a word change accepted or declined
                                                  (POST works too)
         DELETE /feedback/<id>?source=local       remove one item and its screenshot
         POST  /feedback/clear?source=local  {"confirm": "clear"}
@@ -80,7 +81,14 @@ ITEM_FILE = re.compile(r"^([0-9a-f]{32})\.(json|jpg)$")
 HOST_OK = re.compile(r"^(localhost|127\.0\.0\.1):\d{1,5}$")
 
 CONFIG = {"data": os.path.join(HERE, "local_data"), "buckets": [DEFAULT_BUCKET], "trust_forwarded": False,
-          "port": 8788, "s3_factory": None}
+          "port": 8788, "s3_factory": None, "code_root": VIEWER}
+
+# What an item can be marked: done or open for anything, and accepted or
+# declined for a word change. Every one but open counts as dealt with.
+STATUSES = ("open", "done", "accepted", "declined")
+WORDS_ONLY = ("accepted", "declined")
+APPLY_SCRIPT = os.path.join(VIEWER, "scripts", "feedback_apply.mjs")
+MSG_DOC = "In a methodology note: change it in the analysis repo's docs and copy it back."
 
 
 def log(msg):
@@ -432,6 +440,53 @@ def inbox_for(source, only=None):
     return BucketsInbox([AwsInbox(make(b), b) for b in names])
 
 
+# ---------------------------------------------------------------- accepted words into the code
+
+def run_apply(original, suggested, file=None):
+    """Put a word change into the viewer's code (scripts/feedback_apply.mjs,
+    which finds the words and checks they are plain text there). With
+    `file`, only that file is looked in. {"ok": True, "file", "line"} or
+    {"ok": False, "reason"}."""
+    node = shutil.which("node")
+    if not node:
+        return {"ok": False, "reason": "Node was not found on this computer, so the code was not changed."}
+    req = {"original": original or "", "suggested": suggested or "", **({"file": file} if file else {})}
+    try:
+        p = subprocess.run([node, APPLY_SCRIPT, CONFIG["code_root"]], input=json.dumps(req), capture_output=True,
+                           text=True, timeout=30)
+        out = json.loads(p.stdout or "null")
+    except (subprocess.SubprocessError, OSError, ValueError):
+        out = None
+    if not isinstance(out, dict) or "ok" not in out:
+        return {"ok": False, "reason": "The code could not be changed here. Change it by hand."}
+    return out
+
+
+def decide(item, status):
+    """Accept a word change: its new words go into the code when they can be
+    found there, and the item says where (applied) or why not (apply_note).
+    Moving it off accepted takes them back out of the file they went into."""
+    was = item.get("applied")
+    if status == "accepted" and item.get("status") != "accepted":
+        if (item.get("target") or {}).get("doc"):
+            item.update(applied=None, apply_note=MSG_DOC)
+            return
+        r = run_apply(item.get("original"), item.get("suggested"))
+        if r.get("ok"):
+            item.update(applied={"file": r["file"], "line": r["line"]}, apply_note=None)
+            log(f"accepted {item.get('id')}: changed {r['file']} line {r['line']}")
+        else:
+            item.update(applied=None, apply_note=r.get("reason"))
+    elif status != "accepted" and item.get("status") == "accepted":
+        item.update(applied=None, apply_note=None)
+        if isinstance(was, dict) and was.get("file"):
+            r = run_apply(item.get("suggested"), item.get("original"), was["file"])
+            if r.get("ok"):
+                log(f"took back {item.get('id')} in {r['file']} line {r['line']}")
+            else:
+                item["apply_note"] = f"The old words could not be put back in {was['file']}: {r.get('reason')}"
+
+
 # ---------------------------------------------------------------- the inbox routes
 
 def _out(req, item, source):
@@ -517,12 +572,13 @@ def inbox(req, path):
             return e(404, MSG_GONE)
         return core.reply(200, {"deleted": fid, "source": source}, req, INBOX_METHODS)
 
-    # PATCH (or POST, for a client that cannot send PATCH): done or open, and a note
+    # PATCH (or POST, for a client that cannot send PATCH): done, open,
+    # accepted or declined, and a note
     body = req.json()
     if body is None:
         return e(400, core.MSG_READ)
     status = body.get("status")
-    if status is not None and status not in ("open", "done"):
+    if status is not None and status not in STATUSES:
         return e(400, core.MSG_READ)
     has_note = "note" in body
     note, msg = core.clean_text(body.get("note"), core.MAX_TEXT, "the note")
@@ -533,10 +589,11 @@ def inbox(req, path):
     item = box.get(fid)
     if not item:
         return e(404, MSG_GONE)
-    if status == "done" and item.get("status") != "done":
-        item.update(status="done", done_at=core.utc_iso())
-    elif status == "open":
-        item.update(status="open", done_at=None)
+    if status in WORDS_ONLY and item.get("kind") != "words":
+        return e(400, "Only a word change can be accepted or declined.")
+    if status is not None and status != item.get("status"):
+        decide(item, status)
+        item.update(status=status, done_at=None if status == "open" else core.utc_iso())
     if has_note:
         item["note"] = note
     item.pop("source", None)
@@ -625,11 +682,12 @@ class Handler(BaseHTTPRequestHandler):
     do_GET = do_HEAD = do_POST = do_PATCH = do_DELETE = do_OPTIONS = _go
 
 
-def make_server(port, data, trust_forwarded=False, buckets=(DEFAULT_BUCKET,), s3_factory=None):
+def make_server(port, data, trust_forwarded=False, buckets=(DEFAULT_BUCKET,), s3_factory=None, code_root=None):
     """The server, bound to 127.0.0.1 only. Points the shared code at the
     local folder and counters, and never at a bucket or table, so feedback
     sent here never reaches AWS. `buckets` are the ones source=aws reads,
-    oldest first."""
+    oldest first. `code_root` is the copy of the viewer accepted words go
+    into (this one unless test.py gives a throwaway one)."""
     if isinstance(buckets, str):
         buckets = [buckets]
     for k in ("FEEDBACK_BUCKET", "COUNTER_TABLE"):
@@ -643,7 +701,7 @@ def make_server(port, data, trust_forwarded=False, buckets=(DEFAULT_BUCKET,), s3
     for k in ("FEEDBACK_PER_DAY", "FEEDBACK_ALL_PER_DAY", "FEEDBACK_MB_PER_DAY"):
         os.environ.setdefault(k, "1000000")
     CONFIG.update(data=data, buckets=list(buckets) or [DEFAULT_BUCKET], trust_forwarded=trust_forwarded,
-                  s3_factory=s3_factory)
+                  s3_factory=s3_factory, code_root=code_root or VIEWER)
     srv = ThreadingHTTPServer(("127.0.0.1", port), Handler)
     CONFIG["port"] = srv.server_address[1]
     return srv

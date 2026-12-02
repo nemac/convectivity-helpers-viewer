@@ -161,7 +161,7 @@ keeps only salted hashes in memory.
 | `GET /feedback?source=&limit=&after=&bucket=` | One page (up to 100) in id order: `{count, items, next, source, buckets, unread_buckets}`. Pass `next` as `after` for the next page. Each item has `source` and a `screenshot_url` on this server (which needs the header too); with `source=aws`, also `bucket`. |
 | `GET /feedback/<id>?source=&bucket=` | One item. |
 | `GET /feedback/<id>.jpg?source=&bucket=` | Its screenshot. |
-| `PATCH /feedback/<id>?source=&bucket=` | `{status: "done" or "open", note?}`, written back to the bucket the item came from. `POST` works too. |
+| `PATCH /feedback/<id>?source=&bucket=` | `{status, note?}`, written back to the bucket the item came from. `POST` works too. Status is `open` or `done`, or for a word change `accepted` or `declined`. Accepting runs `scripts/feedback_apply.mjs`, which puts the new words into the viewer's `src/` when it finds them as shown text in exactly one place, and records `applied: {file, line}` or `apply_note` (why not). Moving it off accepted takes them back out. |
 
 With `source=aws` every bucket listed in `feedback_api/.bucket` is read as
 one list, newest bucket first when looking an item up. `buckets` names

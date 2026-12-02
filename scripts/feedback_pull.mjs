@@ -223,7 +223,8 @@ async function main() {
       else missing++;
     } catch { missing++; }
   }
-  const done = safe.filter((x) => x.status === "done").length;
+  // done, accepted and declined all count as dealt with
+  const done = safe.filter((x) => x.status && x.status !== "open").length;
   console.log(`Saved ${safe.length} items from ${source === "aws" ? "the feedback bucket" : "this computer"} `
     + `(${safe.length - done} open, ${done} done) to feedback/${source}/items.json, `
     + `with ${pictures} new screenshots${missing ? ` (${missing} items have none)` : ""}.`);

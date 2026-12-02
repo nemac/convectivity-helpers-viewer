@@ -283,17 +283,22 @@ export function reloadItems({ auto = false }: { auto?: boolean } = {}): Promise<
   return p;
 }
 
-// Marked Done (or open again) at once on screen, and put back if the server
-// refuses. Sent to the store the item was read from.
+// Marked Done, accepted or declined (or open again) at once on screen, and
+// put back if the server refuses. Sent to the store the item was read from.
+// What the server answers replaces the guess: an accepted word change comes
+// back saying where its words went in the code, or why they could not.
 export async function markItem(id: string, status: FeedbackStatus): Promise<void> {
   const before = items.items;
   const item = before.find((x) => x.id === id);
   if (!item) return;
   setItems({
-    items: before.map((x) => (x.id === id ? { ...x, status, done_at: status === "done" ? new Date().toISOString() : null } : x)),
+    items: before.map((x) => (x.id === id ? {
+      ...x, status, done_at: status === "open" ? null : new Date().toISOString(), applied: null, apply_note: null,
+    } : x)),
   });
   try {
-    await setFeedbackStatus(item, status);
+    const got = await setFeedbackStatus(item, status);
+    if (got) setItems({ items: items.items.map((x) => (x.id === id ? { ...x, ...got } : x)) });
   } catch (e) {
     setItems({ items: before, error: e instanceof Error ? e.message : String(e), ...(refused(e) ? { blocked: true } : {}) });
   }

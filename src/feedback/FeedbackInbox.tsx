@@ -1,7 +1,9 @@
 // The dev inbox (localhost only): every tester's feedback, pulled from the
 // API with the inbox code, in a list beside the map. Filters, a picture of
 // the screen for each item, Show to go back to where it was left, a Done box
-// that is saved on the server, and the button that makes the review list.
+// (or, for a word change, Accept and Don't accept) that is saved on the
+// server, and the button that makes the review list. Accept also puts the
+// new words into the code when the local server can find them there.
 //
 // App puts <FeedbackInboxPill/> in the title bar and <FeedbackInbox/> in the
 // row beside the map. Both render nothing in a production build, and the
@@ -20,8 +22,7 @@ import { createPortal } from "react-dom";
 import maplibregl from "maplibre-gl";
 import { Box } from "@mui/material";
 import DeleteOutlineIcon from "@mui/icons-material/DeleteOutline";
-import { FeedbackItem, FeedbackSource, fetchScreenshot, hashParams, setInboxSource, useInboxSource } from "./feedbackApi";
-import { changeSpan } from "./diff";
+import { FeedbackItem, FeedbackSource, FeedbackStatus, fetchScreenshot, hashParams, setInboxSource, useInboxSource } from "./feedbackApi";
 import { useFeedbackMap } from "./mapHandle";
 import { asContext, contextSummary } from "./report";
 import { rebuildItem, showItem } from "./show";
@@ -32,7 +33,7 @@ import {
 import { focusLater } from "../focus";
 import { TARGET_SWITCHABLE } from "../ondemandApi";
 import { UI_ATTR } from "./target";
-import { Arrow, Btn, Chip, FB, NoteBox, Z, keepPinName, pinElement, shortDate, useFocusTrap } from "./ui";
+import { Btn, Chip, FB, NoteBox, ChangeText, Z, keepPinName, pinElement, shortDate, useFocusTrap } from "./ui";
 
 const UI = { [UI_ATTR]: "" };
 // Where focus goes back to when the inbox or the review list closes: the
@@ -67,7 +68,7 @@ export function FeedbackInboxPill() {
   const view = useFeedbackView();
   const { items, loaded } = useFeedbackItems();
   if (!import.meta.env.DEV) return null;
-  const open = items.filter((x) => x.status !== "done").length;
+  const open = items.filter((x) => x.status === "open").length;
   const on = view === "inbox";
   return (
     <Box component="button" type="button" id={PILL_ID} {...UI} aria-pressed={on}
@@ -141,7 +142,7 @@ function InboxPanel({ width }: { width: number }) {
     const item = items.find((x) => x.id === selected.id);
     setNotHere(!item);
     if (!item) return;
-    const hidden = (status !== "all" && (status === "done") !== (item.status === "done"))
+    const hidden = (status !== "all" && (status === "done") !== (item.status !== "open"))
       || (kind !== "all" && item.kind !== kind) || (tester !== "all" && (item.name || "No name") !== tester);
     if (hidden) { setStatus("all"); setKind("all"); setTester("all"); }
     // two frames: one for the list to draw the item the filters showed
@@ -156,8 +157,9 @@ function InboxPanel({ width }: { width: number }) {
 
   const testers = useMemo(() => Array.from(new Set(items.map((x) => x.name || "No name"))).sort(), [items]);
   const counts = {
-    open: items.filter((x) => x.status !== "done").length,
-    done: items.filter((x) => x.status === "done").length,
+    open: items.filter((x) => x.status === "open").length,
+    // done, accepted and declined: dealt with
+    done: items.filter((x) => x.status !== "open").length,
   };
   const bigItem = big ? items.find((x) => x.id === big) ?? null : null;
   // What a delete or a clear did, read out by screen readers: the item it was
@@ -166,7 +168,7 @@ function InboxPanel({ width }: { width: number }) {
   useEffect(() => { setSaid(""); }, [source]);
   const local = source === "local";
   const shown = items.filter((x) =>
-    (status === "all" || (status === "done") === (x.status === "done"))
+    (status === "all" || (status === "done") === (x.status !== "open"))
     && (kind === "all" || x.kind === kind)
     && (tester === "all" || (x.name || "No name") === tester));
 
@@ -287,8 +289,8 @@ function InboxItem({ item, n, picked, onBig, canDelete, onDeleted }: {
   item: FeedbackItem; n: number; picked: boolean; onBig: (id: string) => void;
   canDelete: boolean; onDeleted: (n: number) => void;
 }) {
-  const done = item.status === "done";
-  const span = item.kind === "words" ? changeSpan(item.original ?? "", item.suggested ?? "") : null;
+  const done = item.status !== "open";
+  const words = item.kind === "words";
   const ctx = useMemo(() => asContext(item.context), [item.context]);
   return (
     // tabIndex -1: a pin clicked on the page moves focus here
@@ -302,8 +304,8 @@ function InboxItem({ item, n, picked, onBig, canDelete, onDeleted }: {
         <Box sx={{ lineHeight: 1.45, overflowWrap: "anywhere" }}>
           <Box component="span" sx={{ fontWeight: 800, color: FB.gray, mr: 0.5 }}>{n}.</Box>
           <Chip kind={item.kind} />{" "}
-          {span ? <>"{span.old}" <Arrow /> "{span.new}"</> : item.text}
-          {item.kind === "words" && item.why && (
+          {words ? <ChangeText a={item.original ?? ""} b={item.suggested ?? ""} /> : item.text}
+          {words && item.why && (
             <Box sx={{ color: FB.gray, fontSize: 13.5, mt: 0.25 }}>Why: {item.why}</Box>
           )}
         </Box>
@@ -316,15 +318,73 @@ function InboxItem({ item, n, picked, onBig, canDelete, onDeleted }: {
             cursor: "pointer", "&:hover": { textDecoration: "underline" },
             "&:focus-visible": { outline: "2px solid #003DA5", outlineOffset: 2 },
           }}>Show</Box>
-          <Box component="label" sx={{ display: "inline-flex", alignItems: "center", gap: 0.4, cursor: "pointer",
-            color: done ? FB.done : FB.gray, fontWeight: done ? 800 : 500 }}>
-            <input type="checkbox" checked={done} onChange={(e) => markItem(item.id, e.target.checked ? "done" : "open")} />
-            Done
-          </Box>
+          {!words && (
+            <Box component="label" sx={{ display: "inline-flex", alignItems: "center", gap: 0.4, cursor: "pointer",
+              color: done ? FB.done : FB.gray, fontWeight: done ? 800 : 500 }}>
+              <input type="checkbox" checked={done} onChange={(e) => markItem(item.id, e.target.checked ? "done" : "open")} />
+              Done
+            </Box>
+          )}
           {canDelete && <DeleteOne id={item.id} n={n} onDeleted={onDeleted} />}
         </Box>
+        {words && <Decision item={item} n={n} />}
       </Box>
       <Thumb item={item} onOpen={() => onBig(item.id)} />
+    </Box>
+  );
+}
+
+// Accept or Don't accept for a word change. Accept puts the new words into
+// the code when the local server finds them in exactly one place, and the
+// item then says which file and line; otherwise it says why, and the change
+// is left for a hand edit. Undo opens it again, taking accepted words back
+// out of the code.
+function Decision({ item, n }: { item: FeedbackItem; n: number }) {
+  const [busy, setBusy] = useState(false);
+  const go = async (status: FeedbackStatus) => {
+    if (busy) return;
+    setBusy(true);
+    try { await markItem(item.id, status); } finally { setBusy(false); }
+  };
+  const small = { fontSize: 13.5, py: 0.25, px: 1.25, "&[aria-disabled='true']": { opacity: 0.5, cursor: "default" } };
+  if (item.status === "open" || item.status === "done") {
+    return (
+      <Box role="group" aria-label={`Item ${n}: accept this change?`} sx={{ display: "flex", gap: 0.75, mt: 0.75 }}>
+        <Btn kind="green" onClick={() => go("accepted")} aria-disabled={busy} sx={small}>Accept</Btn>
+        <Btn onClick={() => go("declined")} aria-disabled={busy} sx={small}>Don't accept</Btn>
+      </Box>
+    );
+  }
+  const accepted = item.status === "accepted";
+  return (
+    <Box sx={{ mt: 0.75, fontSize: 13.5 }}>
+      <Box sx={{ display: "flex", gap: 1, alignItems: "center", flexWrap: "wrap" }}>
+        <Box component="span" sx={{
+          borderRadius: 999, px: 1, fontWeight: 800, lineHeight: "22px",
+          bgcolor: accepted ? FB.greenBg : "#eceff3", color: accepted ? FB.done : FB.gray,
+        }}>{accepted ? "Accepted" : "Not accepted"}</Box>
+        <Box component="button" type="button" onClick={() => go("open")} aria-disabled={busy}
+          aria-label={`Undo: item ${n} back to open`} sx={{
+            border: "none", bgcolor: "transparent", p: 0, font: "inherit", fontWeight: 700, color: "#003DA5",
+            cursor: busy ? "default" : "pointer", opacity: busy ? 0.5 : 1, "&:hover": { textDecoration: "underline" },
+            "&:focus-visible": { outline: "2px solid #003DA5", outlineOffset: 2 },
+          }}>Undo</Box>
+      </Box>
+      <Box role="status" sx={{ mt: 0.5 }}>
+        {busy ? (
+          <Box component="span" sx={{ color: FB.gray }}>
+            {accepted ? "Putting the new words in the code..." : "Saving..."}
+          </Box>
+        ) : accepted && item.applied ? (
+          <Box component="span" sx={{ color: FB.done, fontWeight: 700 }}>
+            Changed in the code: {item.applied.file}, line {item.applied.line}.
+          </Box>
+        ) : item.apply_note ? (
+          <NoteBox sx={{ fontSize: 13.5, py: 0.5 }}>
+            {accepted ? "Not changed in the code. " : ""}{item.apply_note}
+          </NoteBox>
+        ) : null}
+      </Box>
     </Box>
   );
 }

@@ -67,3 +67,23 @@ export function changeSpan(a: string, b: string, context = 3): { old: string; ne
   const side = (keep: "del" | "ins") => pre + span.filter((o) => o.t === "same" || o.t === keep).map((o) => o.w).join(" ") + post;
   return { old: side("del"), new: side("ins") };
 }
+
+// The struck and underlined runs for one item in the inbox and the review
+// list: only the changed part, with up to `context` words either side and
+// "..." where the text was cut, so a one-word change is easy to spot in a
+// long paragraph.
+export function changeRuns(a: string, b: string, context = 5): Op[] {
+  const runs = diffRuns(a, b);
+  if (runs.every((r) => r.t === "same")) return runs;
+  return runs.map((r, i) => {
+    if (r.t !== "same") return r;
+    const w = r.w.split(" ");
+    if (i === 0 && w.length > context) return { ...r, w: "... " + w.slice(-context).join(" ") };
+    if (i === runs.length - 1 && w.length > context) return { ...r, w: w.slice(0, context).join(" ") + " ..." };
+    // between two changes: the words either side, cut in the middle
+    if (i > 0 && i < runs.length - 1 && w.length > 2 * context + 1) {
+      return { ...r, w: `${w.slice(0, context).join(" ")} ... ${w.slice(-context).join(" ")}` };
+    }
+    return r;
+  });
+}

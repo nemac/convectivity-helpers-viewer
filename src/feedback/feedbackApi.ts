@@ -48,7 +48,10 @@ export function feedbackApi(): string {
 // ------------------------------------------------------------ the items --
 
 export type FeedbackKind = "words" | "comment";
-export type FeedbackStatus = "open" | "done";
+// Done or open for anything; a word change is accepted or declined instead.
+// Every one but open counts as dealt with.
+export type FeedbackStatus = "open" | "done" | "accepted" | "declined";
+const STATUSES: FeedbackStatus[] = ["open", "done", "accepted", "declined"];
 
 export interface FeedbackTarget {
   area: string;                    // a plain label: "Legend", "What the map shows", ...
@@ -74,6 +77,10 @@ export interface FeedbackItem {
   viewport: { w: number; h: number };
   status: FeedbackStatus;
   done_at?: string | null;
+  // an accepted word change: where the local server put the new words in
+  // the code, or why it could not (then it needs a hand edit)
+  applied?: { file: string; line: number } | null;
+  apply_note?: string | null;
   note?: string;
   screenshot?: string;             // a URL, if the server lists one
   source?: "local" | "aws";        // the inbox: the store it was read from
@@ -85,7 +92,8 @@ export interface FeedbackItem {
 }
 
 // What the browser sends; the server adds the id, the time and the status.
-export type NewFeedback = Omit<FeedbackItem, "id" | "created_at" | "status" | "done_at" | "note" | "screenshot" | "source">;
+export type NewFeedback = Omit<FeedbackItem,
+  "id" | "created_at" | "status" | "done_at" | "applied" | "apply_note" | "note" | "screenshot" | "source">;
 
 // The server caps text too; cutting here keeps a long paste from being refused.
 export const TEXT_CAP = 4000;
@@ -467,7 +475,7 @@ export async function listFeedback(source: FeedbackSource = inboxSource()): Prom
   // go back there even if the switch has moved since
   return all.filter((x) => x && typeof x.id === "string" && ID.test(x.id))
     .map((x) => ({
-      ...x, status: x.status === "done" ? "done" : "open", target: x.target ?? { area: "" },
+      ...x, status: STATUSES.includes(x.status) ? x.status : "open", target: x.target ?? { area: "" },
       source: x.source === "aws" || x.source === "local" ? x.source : source,
     }));
 }
@@ -492,11 +500,21 @@ export function fetchScreenshot(item: Pick<FeedbackItem, "id" | "source">): Prom
   return p;
 }
 
+// The item as the server now has it, or null if its answer could not be
+// read. Accepting a word change also puts the new words into the code when
+// the server can find them (see decide() in local_server.py).
 export async function setFeedbackStatus(item: Pick<FeedbackItem, "id" | "source">, status: FeedbackStatus,
-  note?: string): Promise<void> {
-  await adminFetch(`/feedback/${encodeURIComponent(item.id)}`, item.source ?? inboxSource(), {
+  note?: string): Promise<Partial<FeedbackItem> | null> {
+  const res = await adminFetch(`/feedback/${encodeURIComponent(item.id)}`, item.source ?? inboxSource(), {
     method: "PATCH", body: { status, ...(note !== undefined ? { note } : {}) },
   });
+  try {
+    const d = await res.json();
+    if (!d || d.id !== item.id) return null;
+    return { status: STATUSES.includes(d.status) ? d.status : status, done_at: d.done_at ?? null,
+      applied: d.applied && typeof d.applied.file === "string" ? { file: d.applied.file, line: Number(d.applied.line) || 0 } : null,
+      apply_note: typeof d.apply_note === "string" ? d.apply_note : null };
+  } catch { return null; }
 }
 
 // Deleting is only for test feedback in the folder on this computer: the

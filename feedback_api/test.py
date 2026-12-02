@@ -11,7 +11,9 @@ Checks of the feedback Lambda function and its local server
                                             rule in Python and in the CloudFront Function (with
                                             node, if installed), and that the Lambda function
                                             has no read routes, and Delete and Clear in the
-                                            inbox (local folder only, never a bucket). Every
+                                            inbox (local folder only, never a bucket), and
+                                            Accept putting words into a throwaway copy
+                                            of the code. Every
                                             wrong-code check is here, with made-up codes and
                                             made-up addresses
     python3 feedback_api/test.py deploy     what deploy.sh hands to AWS (stack_input.py), the end
@@ -395,8 +397,11 @@ def start_own_server(fake):
                       FEEDBACK_PER_DAY="3", FEEDBACK_ALL_PER_DAY="5", FEEDBACK_MB_PER_DAY="100",
                       WRONG_CODES_PER_WINDOW="3", SERVICE_ON="true")
     import local_server
+    # accepted words go into a throwaway copy, never this viewer's code
+    os.makedirs(os.path.join(tmp, "code", "src"))
     srv = local_server.make_server(0, os.path.join(tmp, "data"), trust_forwarded=True,
-                                   buckets=["made-up-bucket"], s3_factory=lambda bucket: fake)
+                                   buckets=["made-up-bucket"], s3_factory=lambda bucket: fake,
+                                   code_root=os.path.join(tmp, "code"))
     threading.Thread(target=srv.serve_forever, daemon=True).start()
     return srv, f"http://127.0.0.1:{srv.server_address[1]}", fc, ac, tmp
 
@@ -680,6 +685,83 @@ def own_checks(srv_info):
               core.read_context({"type": "routes", "s": "\ud800"}) == ({"type": "routes", "s": "\ud800"}, None))
     finally:
         os.environ.update(FEEDBACK_PER_DAY="3", FEEDBACK_ALL_PER_DAY="5", FEEDBACK_MB_PER_DAY="100")
+
+
+# What the throwaway copy of the code holds for accept_checks: the words of
+# FB_WORDS once as JSX text, once in a comment (never changed), and a phrase
+# in two strings (found twice, so never changed).
+CODE_TSX = """// Places out of reach within a 10 minute drive, as a comment
+export const Label = () => (
+  <h3>
+    Places out of reach within a 10
+    minute drive
+  </h3>
+);
+export const one = 'Roads the flood closes';
+export const two = "Roads the flood closes";
+"""
+
+
+def accept_checks(srv_info):
+    """Accept and Don't accept on a word change, and the words going into
+    (and back out of) a throwaway copy of the code."""
+    srv, base, fc, ac, tmp = srv_info
+    E = lambda *a, **k: expect(base, *a, **k)   # noqa: E731
+    os.environ.update(COUNTER_DIR=os.path.join(tmp, "counters_accept"), FEEDBACK_PER_DAY="1000",
+                      FEEDBACK_ALL_PER_DAY="1000", FEEDBACK_MB_PER_DAY="100")
+    adm = {"x-feedback-admin": ac, "x-forwarded-for": "192.0.2.201"}
+    src = os.path.join(tmp, "code", "src", "words.tsx")
+    with open(src, "w") as fh:
+        fh.write(CODE_TSX)
+    read = lambda: open(src).read()   # noqa: E731
+    if not shutil.which("node"):
+        print("== own server: accepting word changes (skipped: no node)")
+        return
+
+    def post(item):
+        _, js = E("  post a test item", "POST", "/feedback", LOCAL, {"code": fc, "item": item}, 201,
+                  headers={"x-forwarded-for": "192.0.2.200"})
+        return (js or {}).get("id", "")
+
+    print("== own server: accepting word changes")
+    wid = post(FB_WORDS)
+    _, js = E("PATCH a word change accepted", "PATCH", f"/feedback/{wid}", LOCAL, {"status": "accepted"}, 200,
+              cors=True, headers=adm)
+    js = js or {}
+    check("  accepted, with done_at, and where it went: src/words.tsx line 4",
+          js.get("status") == "accepted" and js.get("done_at") and js.get("applied") == {"file": "src/words.tsx", "line": 4}
+          and js.get("apply_note") is None, json.dumps(js)[:300])
+    now = read()
+    check("  the JSX text has the new words, the comment does not",
+          "Places that can no longer be reached in a 10\n    minute drive" in now
+          and now.startswith("// Places out of reach within a 10 minute drive"), now[:200])
+    _, js = E("PATCH it declined", "PATCH", f"/feedback/{wid}", LOCAL, {"status": "declined"}, 200, headers=adm)
+    check("  declined, and the code is as it was", (js or {}).get("status") == "declined"
+          and (js or {}).get("applied") is None and read() == CODE_TSX)
+    E("PATCH it accepted again", "PATCH", f"/feedback/{wid}", LOCAL, {"status": "accepted"}, 200, headers=adm)
+    _, js = E("PATCH it open (Undo)", "PATCH", f"/feedback/{wid}", LOCAL, {"status": "open"}, 200, headers=adm)
+    check("  open, done_at cleared, the code as it was", (js or {}).get("status") == "open"
+          and (js or {}).get("done_at") is None and read() == CODE_TSX)
+
+    twice = post({**FB_WORDS, "original": "Roads the flood closes", "suggested": "Roads the flood shuts"})
+    _, js = E("PATCH accepted, words in two places", "PATCH", f"/feedback/{twice}", LOCAL, {"status": "accepted"}, 200,
+              headers=adm)
+    check("  accepted, the code unchanged, and it says why", (js or {}).get("status") == "accepted"
+          and (js or {}).get("applied") is None and "2 places" in ((js or {}).get("apply_note") or "")
+          and read() == CODE_TSX, json.dumps(js)[:300])
+    risky = post({**FB_WORDS, "suggested": 'Places out of reach within a 10 minute drive"}; alert(1); {"'})
+    _, js = E("PATCH accepted, new words with quotes and braces", "PATCH", f"/feedback/{risky}", LOCAL,
+              {"status": "accepted"}, 200, headers=adm)
+    check("  refused in the code: left for a hand edit", (js or {}).get("applied") is None
+          and "hand edit" in ((js or {}).get("apply_note") or "") and read() == CODE_TSX)
+    doc = post({**FB_WORDS, "target": {"area": "Methodology: notes", "doc": "notes-pinch.md"}})
+    _, js = E("PATCH accepted, words in a methodology note", "PATCH", f"/feedback/{doc}", LOCAL,
+              {"status": "accepted"}, 200, headers=adm)
+    check("  says to change it in the analysis repo", "analysis repo" in ((js or {}).get("apply_note") or "")
+          and read() == CODE_TSX)
+    cid = post(FB_COMMENT)
+    E("PATCH a comment accepted", "PATCH", f"/feedback/{cid}", LOCAL, {"status": "accepted"}, 400, headers=adm)
+    E("PATCH a comment declined", "PATCH", f"/feedback/{cid}", LOCAL, {"status": "declined"}, 400, headers=adm)
 
 
 def delete_checks(srv_info, fake):
@@ -1376,6 +1458,7 @@ def main():
             if what in ("all", "own"):
                 own_checks(info)
                 delete_checks(info, fake)
+                accept_checks(info)
             if what in ("all", "aws"):
                 aws_checks(info, fake)
         finally:

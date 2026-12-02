@@ -3,7 +3,7 @@
 // app already uses, and a focus trap for its dialogs.
 import React, { useEffect } from "react";
 import { Box } from "@mui/material";
-import { diffRuns } from "./diff";
+import { changeRuns, diffRuns } from "./diff";
 
 export const FB = {
   green: "#1a7f37",       // suggestions, the switch, the strip
@@ -29,8 +29,9 @@ export const Z = { pins: 1550, ring: 1560, hover: 1570, pop: 1600, dialog: 1650,
 // Old words struck through in gray, new words underlined in green. The new
 // words are in the darker Done green: the switch's green on the pale green
 // was 4.34:1, under the 4.5:1 that text this size needs.
-export function WordDiff({ a, b }: { a: string; b: string }) {
-  const runs = diffRuns(a, b);
+// With `context`, only the changed part and that many words either side.
+export function WordDiff({ a, b, context }: { a: string; b: string; context?: number }) {
+  const runs = context ? changeRuns(a, b, context) : diffRuns(a, b);
   return (
     <>
       {runs.map((r, i) => (
@@ -38,7 +39,7 @@ export function WordDiff({ a, b }: { a: string; b: string }) {
           {i > 0 && " "}
           {r.t === "same" ? r.w
             : r.t === "del" ? (
-              <Box component="del" sx={{ color: FB.del, textDecorationThickness: "1.5px" }}>{r.w}</Box>
+              <Box component="del" sx={{ color: FB.del, textDecorationThickness: "1.5px", bgcolor: "#eceff3" }}>{r.w}</Box>
             ) : (
               <Box component="ins" sx={{
                 color: FB.done, textDecoration: "none", borderBottom: `2px solid ${FB.green}`, bgcolor: FB.greenBg,
@@ -46,6 +47,30 @@ export function WordDiff({ a, b }: { a: string; b: string }) {
             )}
         </React.Fragment>
       ))}
+    </>
+  );
+}
+
+// A word change as the inbox and the review list show it: the changed part
+// with five words either side, and a link to see the whole text with the
+// change marked in it (the user needed both).
+export function ChangeText({ a, b }: { a: string; b: string }) {
+  const [all, setAll] = React.useState(false);
+  // the link only when the short version left something out
+  const cut = changeRuns(a, b, 5).map((r) => r.w).join("|") !== diffRuns(a, b).map((r) => r.w).join("|");
+  return (
+    <>
+      <WordDiff a={a} b={b} context={all ? undefined : 5} />
+      {cut && (
+        <>
+          {" "}
+          <Box component="button" type="button" aria-expanded={all} onClick={() => setAll(!all)} sx={{
+            border: "none", bgcolor: "transparent", p: 0, font: "inherit", fontSize: "0.9em", fontWeight: 700,
+            color: "#003DA5", cursor: "pointer", whiteSpace: "nowrap", "&:hover": { textDecoration: "underline" },
+            "&:focus-visible": { outline: "2px solid #003DA5", outlineOffset: 2 },
+          }}>{all ? "Show less" : "See all the text"}</Box>
+        </>
+      )}
     </>
   );
 }
