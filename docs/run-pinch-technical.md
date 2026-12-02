@@ -249,6 +249,8 @@ It is still in testing on NEMAC's computer and not yet online.
 - In the first week there are 2,000 route requests a day, then 1,000. The
   monthly cost cap of $25 in the first week, then $10, is shared with the
   drawing tool and turns both off until the next month if it is reached.
+  Until February 2, 2027 that cap is $100, for experimenting with the
+  drawing tool; route requests stay the same.
 - Until the tool is online, the published site does not show it.
 
 **Things to improve**

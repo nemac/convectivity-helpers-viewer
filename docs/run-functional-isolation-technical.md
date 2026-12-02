@@ -406,6 +406,8 @@ runs. It is still in testing on NEMAC's computer and not yet online.
 - A monthly cost cap of $25 in the first week, then $10, turns the tool off
   until the next month if it is reached. It is shared with the alternate
   routes tool.
+- Until February 2, 2027, for experimenting, 100 hazards can be drawn a day,
+  any of them in big cities, and the monthly cost cap is $100.
 - Until the tool is online, the published site does not show it.
 
 **Things to improve**
