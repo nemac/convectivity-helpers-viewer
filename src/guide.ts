@@ -133,10 +133,13 @@ export interface GuideStep {
 // How a class is drawn, in the words someone would use looking at the map.
 function drawnAs(cls: number): string {
   if (cls === CUT_OFF_CLASS) return "thickest of all and dark red";
+  // the viewer's colors (VIEWER_RAMP in config.ts), not the QGIS ones
   if (cls >= 8) return "thick and orange";
-  if (cls >= 6) return "medium and red";
-  if (cls >= 3) return "thin and purple or pink";
-  return "thin and blue";
+  if (cls === 7) return "medium and orange";
+  if (cls === 6) return "medium and peach";
+  if (cls >= 4) return "thin and plum";
+  if (cls === 3) return "thin and purple";
+  return "thin and grayish purple";
 }
 
 // A total of seconds as a rounded figure a person would say out loud.
@@ -328,7 +331,7 @@ function isolationSteps(hazard: Hazard | undefined, props: Record<string, any> |
             + "can no longer be reached from it." : ", and 10 is the biggest loss.")
         : "Every road is ranked from 1 to 10, and 10 is the biggest loss.",
     "Thick orange roads have lost access to the most places within a short drive, while thin "
-      + "blue roads have lost little or none. The color key beside the map shows the share each "
+      + "purple roads have lost little or none. The color key beside the map shows the share each "
       + "rank represents.",
     `Dark red, the thickest line of all, marks the roads ${w.inside}, which are closed, and `
       + `any road beyond it are cut off completely. With ${w.closed} closed, no road leads out from `
@@ -440,7 +443,7 @@ export function guideSteps(ex: Example, props: Record<string, any> | null,
           ? `This road is drawn ${drawnAs(cls)}. It ranks ${cls} out of 10, and 10 is the worst road to lose.`
           : "Every road is ranked from 1 to 10, and 10 is the worst road to lose.",
         "Thick orange roads cause the most extra driving when they close. "
-          + "Thin blue roads cause very little.",
+          + "Thin purple roads cause very little.",
       ] },
       { place: "road", title: "What the numbers say", lines: numbers },
       ...panelSteps("detour"),
