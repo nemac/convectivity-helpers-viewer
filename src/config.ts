@@ -426,39 +426,40 @@ export const DEFAULT_BASEMAP: BasemapKey = "darkgray";
 
 // The light basemaps. The QGIS ramp keeps its lightness between L*40 and L*70 so it
 // reads on dark gray, but on these its upper ranks fall to 1.9:1, under the 3:1
-// that WCAG 1.4.11 asks of map lines. So the viewer draws darker copies here.
+// that WCAG 1.4.11 asks of map lines. So the viewer draws darker copies here
+// (VIEWER_RAMP).
 export const LIGHT_BASEMAPS: ReadonlySet<BasemapKey> = new Set<BasemapKey>(["lightgray", "streets"]);
 export const isLightBasemap = (b: BasemapKey) => LIGHT_BASEMAPS.has(b);
 
-// Darker copies of the ten ramp colors in styles.json, keyed by the exact string
-// there, for the light basemaps only. styles.json stays as QGIS has it. They keep
-// the ramp's hue order (blue, purple, magenta, red, orange). Measured at the roads'
-// 95% opacity against the darkest grounds the light maps show under roads: Esri
-// Streets' tan land, rgb(222, 212, 176), which covers most of the mountain
-// counties, and its water, rgb(191, 217, 242), around Wilmington. Every rank is at
-// least 3.09:1 on both, 3.72:1 on light gray and 4.5:1 on white. Reaching that on
-// the tan caps lightness near L*48, so ranks 8 to 10 sit level there and differ
-// by hue alone. Neighbors are at least 10 CIEDE2000 apart and at least 13.9 from
-// the class 11 red, which is also darker, wider and cased in white. Rank 10 stays
-// a burnt orange, not a brown. Update this table whenever make_qml.py in the
-// analysis repo changes the ramp: any color not listed here (class 11 among them)
-// is drawn unchanged.
-const LIGHT_RAMP: Record<string, string> = {
-  "rgb(1, 99, 153)": "#004a64",
-  "rgb(11, 100, 201)": "#005497",
-  "rgb(123, 88, 210)": "#6038c7",
-  "rgb(185, 71, 187)": "#9518b7",
-  "rgb(224, 59, 155)": "#b5008e",
-  "rgb(246, 64, 120)": "#c60066",
-  "rgb(255, 82, 99)": "#db004c",
-  "rgb(255, 105, 89)": "#ea032a",
-  "rgb(255, 124, 80)": "#d63601",
-  "rgb(255, 141, 73)": "#b65500",
+// The viewer's own road colors (2026-12-02), purple to orange, chosen by the
+// user from a color review: the QGIS ramp's blues read as "fine" and its
+// middle reds as "cut off". Ranks 1 to 3 are purples, 4 plum, a muted mauve 5
+// and peach 6 to soften the step into orange, then oranges growing stronger to
+// a red-orange 10. No blue, and red is kept for class 11 (cut off or closed),
+// which is not in this table and is drawn as styles.json has it.
+//
+// Each pair is [dark gray and aerial, light gray and streets], keyed by the
+// styles.json color it stands in for, so styles.json and QGIS are unchanged
+// for now and the two no longer match. The light copies are darker so every
+// rank reads on light gray (2.9:1 to 5.4:1); on Streets' tan land ranks 1 and
+// 6 fall to about 2.4:1 and 3.0:1. If make_qml.py takes these colors, drop
+// this table.
+const VIEWER_RAMP: Record<string, [string, string]> = {
+  "rgb(1, 99, 153)": ["#7d768f", "#8c849f"],
+  "rgb(11, 100, 201)": ["#8979ad", "#816ea9"],
+  "rgb(123, 88, 210)": ["#987aca", "#7955b0"],
+  "rgb(185, 71, 187)": ["#b976d3", "#873ba3"],
+  "rgb(224, 59, 155)": ["#d27dba", "#963a80"],
+  "rgb(246, 64, 120)": ["#d99b76", "#a9683f"],
+  "rgb(255, 82, 99)": ["#ef9a5a", "#b06018"],
+  "rgb(255, 105, 89)": ["#ff8b38", "#b45700"],
+  "rgb(255, 124, 80)": ["#ff772f", "#b44901"],
+  "rgb(255, 141, 73)": ["#fa561e", "#b83200"],
 };
 // The color a road class is drawn in on this basemap. The map, the legend, the
 // popups and the guide all use it, so they always agree.
 export const roadColor = (color: string, basemap: BasemapKey) =>
-  isLightBasemap(basemap) ? LIGHT_RAMP[color] ?? color : color;
+  VIEWER_RAMP[color]?.[isLightBasemap(basemap) ? 1 : 0] ?? color;
 // A popup's color swatch carries its QGIS color in data-qgis (swatch() in
 // MapView.tsx), so a popup already open can follow a basemap switch.
 export function recolorSwatches(root: ParentNode | null | undefined, basemap: BasemapKey) {

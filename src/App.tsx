@@ -1174,7 +1174,10 @@ export default function App() {
           <Box sx={{ minWidth: 0 }}>
             {[...ranks].reverse().map((c) => (
               <LegendRow key={c.value} c={{ ...c, color: roadColor(c.color, basemap) }}
-                on={c.value >= minClass && !(rankRanges && !rankRanges[c.value - 1])}
+                // only the slider fades a row: a rank with no roads on this
+                // map keeps its full color (the user found a faded one
+                // misleading), and its label says "none on this map"
+                on={c.value >= minClass}
                 label={rankRanges ? `${c.label}: ${shareRange(rankRanges[c.value - 1])}` : c.label} />
             ))}
           </Box>
